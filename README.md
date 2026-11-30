@@ -1,7 +1,7 @@
 # A slightly simpler counterexample to the polynomial Hirsch conjecture
 
 This project is an attempt to clean up and clarify OpenAI's proof of the
-polynomial Hirsch counterexample. Eugene Brevdo prepared this version with
+polynomial Hirsch counterexample. I prepared this version with
 GPT-6.2-Astra and a bit of Fable 5.2. The
 [manuscript](pdf/a-self-contained-polynomial-hirsch-counterexample-journal.pdf)
 contains the proof of the counterexample and Appendix B, which proves stronger
