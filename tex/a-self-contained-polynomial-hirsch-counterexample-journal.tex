@@ -1,0 +1,3397 @@
+% A self-contained publication edition. All diagrams are vector drawings in this file.
+% Compile with latexmk -pdf or run pdfLaTeX twice.
+\documentclass[11pt,letterpaper,reqno,oneside]{amsart}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=6.12in,textheight=8.84in,hcentering,top=1.10in,headheight=14pt,headsep=16pt]{geometry}
+\usepackage{array,booktabs,tabularx,enumitem,graphicx}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,patterns,decorations.pathreplacing,fit}
+\usepackage[font=small,labelfont=sc,labelsep=period]{caption}
+\usepackage[unicode,bookmarksnumbered,hidelinks,pdftitle={A slightly simpler counterexample to the polynomial Hirsch conjecture.},pdfsubject={Convex polytopes and graph diameter},pdfkeywords={convex polytope, graph diameter, polynomial Hirsch conjecture}]{hyperref}
+\usepackage{bookmark,flafter}
+\usepackage[section]{placeins}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlist{topsep=.45ex,itemsep=.4ex,parsep=0pt}
+\setcounter{tocdepth}{2}
+\raggedbottom
+\emergencystretch=1.2em
+\widowpenalty=8000
+\clubpenalty=8000
+\input glyphtounicode
+\pdfgentounicode=1
+\title[Superpolynomial graph diameter]{A slightly simpler counterexample\\ to the polynomial Hirsch conjecture.}
+\date{}
+\subjclass[2020]{Primary 52B05, 52B12}
+\keywords{Convex polytope, graph diameter, polynomial Hirsch conjecture}
+\begin{document}
+\begin{abstract}
+For each fixed integer $k\ge1$ and arbitrarily large $N$, there is a bounded polytope
+with at most $N^2$ facets and two vertices at graph distance at least $N^{k+1}$.
+We give an exposition of OpenAI's construction. We follow
+an edge path as one coordinate runs from its minimum to its maximum.
+At each stage we select disjoint portions of the path. If one traverses
+an entire earlier construction, that portion alone supplies the required
+lower bound. Otherwise each crosses a smaller prescribed interval, and
+their costs add. One system of inequalities serves all those intervals.
+We also obtain simple rational polytopes of prescribed dimension $d$ and
+facet count $n$ whenever both $d$ and $n-d$ are sufficiently large.
+For these polytopes the distance bounds extend to walks that may take
+a step across a low-dimensional face.
+
+An attempt to clean up and clarify the OpenAI proof.  Processing by Eugene
+Brevdo; working with GPT-6.2-Astra and a bit of Fable 5.2.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In the graph of a polytope, the distance between two vertices is the
+fewest edges in a path joining them. For the $d$-dimensional cube
+$[0,1]^d$, the vertices are binary vectors and an edge changes one
+coordinate. Two vertices differing in $j$ coordinates are exactly $j$
+edges apart, since those coordinates can be changed in any order.
+The greatest such distance, the \emph{graph diameter}, is $d$.
+Fixing one coordinate at zero or one gives a face of dimension $d-1$,
+called a \emph{facet}. There are $2d$ such facets.
+Thus the cube's diameter equals its number of facets minus its
+dimension. Hirsch conjectured that this difference bounds the diameter
+of every polyhedron, as Dantzig recorded~\cite[p.~160]{Dantzig}.
+Even for bounded polytopes the proposed bound fails. Santos constructed
+a $43$-dimensional polytope with $86$ facets in which two vertices are
+at least $44$ edges apart~\cite[Corollary~1.7]{Santos}. This
+left open how fast the diameter could grow. Kalai and Kleitman gave a
+quasipolynomial upper bound~\cite{KK}.
+The polynomial Hirsch conjecture asks whether one polynomial in the
+number of facets bounds the diameter in every
+dimension~\cite[Conjecture~1.3]{Santos}.
+
+The following theorem gives a negative answer. It is the edge-distance
+case of OpenAI's finite-scale construction~\cite[Theorem~2.1 and
+Lemma~2.2]{OAI}. The purpose of this paper is to give a self-contained
+proof in which one can compare the growth of distances and the cost in
+inequalities at each stage.
+
+\begin{theorem}\label{thm:main}
+For each integer $k\ge1$ and arbitrarily large integers $N$, there is a
+bounded convex polytope with at most $N^2$ facets and two vertices at
+edge distance at least $N^{k+1}$.
+\end{theorem}
+
+To see why this rules out a polynomial bound, let $p$ be any polynomial
+of degree $c$ and let $A$ be the sum of the absolute values of its
+coefficients. If a polytope has $f\le N^2$ facets and $N\ge1$, then
+$p(f)\le A N^{2c}$. Choose $k=2c+1$ and take $N>A+1$ in
+Theorem~\ref{thm:main}. The distance between the two specified vertices
+already exceeds $p(f)$. To prove a lower bound of this kind we must account
+for every edge path, including paths that repeatedly turn back.
+
+\subsection*{Why crossings multiply}
+Trace an edge path by traversing each edge at constant speed. More
+generally, we shall consider a continuous path made of finitely many
+affine pieces. On each piece its position has the form $u+sv$, where
+$s$ is the path parameter and the velocity $v$ is constant. A
+\emph{break} is an interior parameter value at which that velocity
+changes. A change of speed along the same line counts. With the parametrization above, a path of $m\ge1$ edges has at most
+$m-1$ breaks. Thus if every edge path between two vertices has at least
+$D$ breaks, their graph distance is at least $D+1$.
+
+Here is the simplest way we force a break. Let $x$ be a coordinate
+ranging from zero to one, choose $0<a<1$, and impose
+\[
+                         y\ge\max\{0,x-a\}.
+\]
+The graph of this lower bound has a \emph{corner} at $(a,0)$, where
+its slope changes from zero to one. Suppose a path crosses from $x<a$
+to $x>a$ and must touch the corner on the way. Could the crossing be
+one affine piece? At the contact, the two nonnegative affine functions
+$y$ and $y-(x-a)$ would both vanish in the interior of that piece.
+Each would vanish on the whole piece, forcing $x=a$ throughout.
+Thus the crossing requires a break. Section~\ref{sec:induction} shows
+how to force the contact for the paths used in the induction.
+
+How can a few inequalities force many such breaks? The induction
+works with a class of paths that includes all edge paths of the final
+polytope. Section~\ref{sec:induction} specifies the class by the
+inequalities that hold with equality along a path. Suppose an earlier
+construction has $N$ prescribed intervals of $x$, and every path in
+this class needs at least $D$ breaks strictly inside each passage
+across one of them. On a traversal of all $N$ intervals we can take
+the passages on disjoint portions of the path, even if it backtracks.
+Their breaks then give at least $ND$ in total.
+
+Choose integers $Q,R$ so that $N=Q^R$. From one crossing the
+construction extracts $Q$ subpaths on disjoint parameter intervals
+apart from possible shared endpoints. In each subpath one of two
+things happens. Either coordinates along it give a path through the
+whole earlier construction, or $x$ crosses a smaller prescribed
+interval. Each recovered path belongs to the class just described.
+In the first case each affine piece of the subpath gives
+at most one piece of the recovered path, so the subpath itself has
+at least $ND$ breaks. In the second case the splitting can be
+repeated. If every passage takes the second alternative through $R$
+levels, there are $Q^R=N$ disjoint passages at the last level, each
+requiring $D$ breaks. Either way one crossing in the new construction
+requires at least $ND$ breaks.
+
+Why does the number of inequalities grow more slowly? Giving each of
+the $Q^R=N$ terminal passages its own copy of a system with $F$
+inequalities would use $NF$ inequalities. The factor $N$ gained in
+the break count would appear in the inequality count as well.
+Following~\cite[\S1.2]{OAI}, we place all the smaller intervals at a
+given level in one system in $x$. Its inequalities enter only once,
+and one pair of auxiliary systems serves all the parent intervals at
+that level (Figure~\ref{fig:stage}, right).
+
+% Adapted from the two panels of fig:stage in the earlier illustrated edition.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ point/.style={circle,draw,fill=black,inner sep=1.45pt},
+ done/.style={circle,draw,fill=white,inner sep=2.1pt},
+ driver/.style={draw,rounded corners=1pt,minimum height=.52cm,inner xsep=5pt}]
+\begin{scope}
+\node at (2.35,1.90) {\emph{Passages of one path}};
+\coordinate (r) at (2.22,1.40);
+\foreach \xx in {.42,2.22,4.02}{
+  \draw (r)--(\xx,.85);}
+\node[point] at (r) {};
+\node[done] at (.42,.85) {};
+\foreach \xx in {2.22,4.02}{
+  \foreach \dx in {-.48,0,.48}{
+    \draw (\xx,.85)--(\xx+\dx,.21); \node[point] at (\xx+\dx,.21) {};}
+  \node[point] at (\xx,.85) {};}
+\node[align=center,anchor=north] at (.42,.66) {all $N$\\intervals};
+\node[anchor=north] at (3.05,-.01) {smaller intervals in $x$};
+\end{scope}
+\begin{scope}[xshift=6.0cm]
+\node at (2.97,1.90) {\emph{Inequalities in one stage}};
+\node[driver] (a) at (.35,.62) {first};
+\node[driver] (b) at (2.07,.62) {second};
+\node (c) at (3.65,.62) {$\cdots$};
+\node[driver] (d) at (5.2,.62) {last};
+\draw[->] (b)--(a); \draw[->] (c)--(b); \draw[->] (d)--(c);
+\foreach \name in {a,b,d}{\draw[->] (\name.north |- 0,1.30)--(\name.north);}
+\node at (2.78,1.51) {auxiliary systems};
+\node at (2.9,.05) {one system in $x$ per level};
+\end{scope}
+\end{tikzpicture}
+\caption{At left, a crossing splits into three subpaths. The open node
+represents a traversal of all $N$ earlier intervals. Each filled child
+crosses a smaller interval of $x$ and can split again. At right the
+boxes are levels of the construction. Each horizontal arrow includes
+the next level's inequalities once. A vertical arrow supplies the two
+auxiliary systems at that level.}
+\label{fig:stage}
+\end{figure}
+
+Section~\ref{sec:induction} identifies the paths to which the count
+applies. Section~\ref{sec:polygon} uses the supporting lines of a
+polygon to produce the $Q$ subpaths. To recover a path in an earlier
+system, certain coordinate inequalities must hold with equality.
+Section~\ref{sec:scheduler} constructs inequalities that force the
+required equalities at prescribed values of $x$. Its numerical data
+come from a marking of finite trees, developed in
+Section~\ref{sec:states} and Appendix~\ref{app:marking}.
+Section~\ref{sec:count} counts the inequalities. These sections and
+Appendix~\ref{app:marking} give the proof of Theorem~\ref{thm:main}
+formalized in the accompanying Lean project.
+Appendix~\ref{app:sizes} proves the prescribed-size theorem for steps
+across higher-dimensional faces and deduces a single family for every
+prescribed subpolynomial face dimension. The Lean project also contains
+these two proofs.
+
+\section{From crossings to edge distance}\label{sec:induction}
+
+The construction is easier before the polytope is bounded. Write a point
+as $(x,y)$, where $x\in\mathbb R$ is called \emph{time} and
+$y=(y_i)_{i\in I}$ is a finite family of other coordinates. A \emph{system}
+is given by finitely many inequalities, called \emph{rows}, of the form
+\begin{equation}\label{eq:blocking}
+                   b\cdot y\ge\ell(x),\qquad b\ge0,\quad b\ne0,
+\end{equation}
+together with the coordinate requests defined below. Rows retain their
+labels even when two of them express the same inequality. Here $\ell$ is affine
+and $b\ge0$ holds coordinatewise. At fixed $x$ the feasible $y$ form the
+\emph{slice}. A row has \emph{slack} $b\cdot y-\ell(x)$ and is \emph{tight}
+when its slack is zero. An individual \emph{floor} for $y_i$ is a lower
+bound involving that coordinate alone. We require at least one such bound
+for each coordinate and call their maximum its floor. A convex piecewise affine floor amounts
+to one row for each affine piece.
+
+\subsection*{Which coordinates suffice?}
+The construction will recover an earlier system through a subset of its
+coordinates. For $U\subseteq I$ keep the rows whose \emph{support}
+$\{i:b_i>0\}$ lies in $U$. This \emph{restriction} describes the projection
+exactly. Indeed, given values of $x,y_U$ satisfying the retained rows,
+set every omitted coordinate equal to the same large number. Each omitted
+row has a positive coefficient on at least one of these coordinates, so
+all omitted rows can be made strict. The same number works on a compact
+family of feasible $(x,y_U)$, since there are only finitely many rows.
+
+We use the recursive requests of~\cite[\S3.2]{OAI}.
+A \emph{request} names a coordinate. A signature $(H,G)$ prescribes $H$ levels of descent, where $H\ge0$, and an
+alphabet of $G\ge1$ letters. At remaining depth zero, a request is
+\emph{terminal} and is served by retaining its coordinate. A request at
+positive remaining depth offers one list of requests of depth one less \emph{for each
+letter}. A list may be empty, in which case every set serves that list. To serve the request, retain
+its coordinate, or choose one letter and serve \emph{every} request
+in that letter's list. For example, if the alternatives to retaining
+$i$ are the terminal lists $(j,k)$ and $(l)$, then either $\{j,k\}$
+or $\{l\}$ suffices. A system specifies a list of root requests, each with remaining depth $H$.
+Throughout the construction, distinct nodes of this forest name distinct
+coordinates. A coordinate may also occur only in the inequalities.
+A set $U$ is \emph{viable} if it serves all roots. Adding coordinates to a viable
+set preserves viability. When systems on disjoint coordinates are put
+together, their root lists are concatenated, so a viable set must be
+viable in each component.
+
+We must also know that enough rows are tight on the coordinates retained.
+At a feasible point $(x,y)$ put
+\[
+ K_U(x,y)=\{z\in\mathbb R^U:\ b_U\cdot z=0
+       \text{ for every tight row supported on }U\}.
+\]
+These are precisely the directions in which the restricted point can move
+a little \emph{both ways} at fixed time. The tight rows have to remain
+equalities, and the finitely many strict rows stay satisfied under a
+small displacement. The point \emph{qualifies} if some viable $U$
+has $\dim K_U(x,y)\le2$. Such a $U$ \emph{certifies} the point and
+may change along a path. This modifies the admissibility condition
+of~\cite[Definition~3.1]{OAI}, which also requires $U$ to contain the
+support of every tight row at the full point. Testing the restricted
+rows will let one $U$ certify a whole chord in Section~\ref{sec:polygon}.
+The number two comes from an edge, which has
+one free direction, and the single extra inequality we remove after
+fixing time. We verify this at the end of the section.
+
+\subsection*{Counting breaks}
+An \emph{episode} is a nondegenerate closed interval of $(0,1)$ with
+rational endpoints. A system \emph{on} a list of episodes is a system
+together with those designated intervals. Its inequalities are defined
+also at times outside them. A \emph{crossing} of $[a,b]$ is a continuous
+piecewise affine path whose time stays in $[a,b]$ and whose two endpoint
+times are $a,b$ in either order. We count only breaks in the interior
+of its parameter interval. A crossing qualifies if every point on it qualifies. Saying it \emph{costs}
+$D$ means it has at least $D$ breaks. Equivalently, every subdivision
+into affine pieces has at least $D$ interior division points.
+
+Write a path as $s\mapsto(x(s),y(s))$. Its parameter $s$ increases
+along the path even when its time $x(s)$ decreases. Suppose the
+endpoint times enclose $[a,b]$ in increasing order. Stop at the first
+visit to $b$, and start at the last preceding visit to $a$. Continuity
+keeps the intervening path in $[a,b]$. For intervals arranged from left
+to right these portions occur in the same order, as the first visit to
+one far end precedes the first visit to the next near end. Reverse the
+path for decreasing endpoint times. The resulting portions have disjoint
+parameter interiors. Every break strictly inside such a portion is a
+break of the original path, so all their lower bounds add.
+Figure~\ref{fig:corner-trim} shows both geometric observations used in
+the initial step.
+
+\subsection*{The initial system}
+We use the marked convex floor of~\cite[\S6.1]{OAI}.
+For any signature $(H,G)$ take three disjoint rooted trees. A node is
+a word of length at most $H$ over $G$ letters, and the child list for a
+letter consists of the one word obtained by appending it. Give each node
+its own coordinate. To serve a root one may follow children until a coordinate
+is retained. A viable set thus contains at least one coordinate from
+each tree. Choose a rational mark $a$ in the interior of each prescribed
+episode and give every coordinate the same floor,
+\[
+                         y_i\ge f(x)=1+\sum_a(x-a)_+,
+                \qquad (s)_+=\max(s,0).
+\]
+All prescribed episodes are disjoint. Consider a qualifying crossing of
+one of them and a point of the crossing at its mark $a$. If all retained
+coordinates were above their floors, every direction on the certifying
+set would be free. There are at least three such coordinates. Hence
+$y_i=f(a)$ for some retained $i$. This is the contact required in
+the introduction. Now join the two endpoint values of $f$ by a chord.
+Each summand of $f$ is convex, and the chord for the summand $(x-a)_+$
+is strictly positive at $a$, where the summand is zero. Thus the chord
+of $f$ lies strictly above $f(a)$ there. If the crossing were affine,
+its $i$-coordinate would lie at least as high as this chord, by feasibility
+at both ends. That contradicts the contact and proves the first break.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.81cm,>=Stealth,font=\footnotesize]
+ \begin{scope}
+ \node at (2.15,3.05) {\emph{A forced break}};
+ \fill[black!6] (.27,.59)--(2.12,1.02)--(4.18,2.36)--(4.18,2.68)--(.27,2.68)--cycle;
+ \draw[->] (.14,.19)--(4.45,.19) node[right] {$x$};
+ \draw[->] (.24,.11)--(.24,2.75) node[above] {$y_i$};
+ \draw[black!65,densely dashed] (.27,.59)--(4.18,2.36);
+ \draw[very thick] (.27,.59)--(2.12,1.02)--(4.18,2.36);
+ \draw[densely dotted] (2.12,.19)--(2.12,1.02);
+ \fill (2.12,1.02) circle (1.6pt);
+ \node[below] at (2.12,.17) {$a$};
+ \node at (1.55,2.12) {$y_i\ge f(x)$};
+ \end{scope}
+ \begin{scope}[xshift=6.25cm]
+ \node at (2.75,3.05) {\emph{A crossing with backtracking}};
+ \fill[black!8] (.1,.82) rectangle (5.35,1.68);
+ \foreach \height/\name in {.82/a,1.68/b}{
+   \draw[black!45,densely dotted] (.1,\height)--(5.35,\height);
+   \node[left] at (.08,\height) {$\name$};}
+ \draw[->] (.1,.19)--(5.52,.19) node[right] {$s$};
+ \draw[->] (.1,.13)--(.1,2.75) node[above] {$x(s)$};
+ \draw[black!60] (.18,.41)--(.82,1.19)--(1.32,.55)--(1.72,.82)
+  --(2.20,1.36)--(2.52,1.13)--(3.10,1.68)--(3.52,2.1)
+  --(4.22,1.24)--(5.12,2.41);
+ \draw[very thick] (1.72,.82)--(2.20,1.36)--(2.52,1.13)--(3.10,1.68);
+ \foreach \xx/\yy in {1.72/.82,3.10/1.68}{
+   \draw[densely dotted] (\xx,.19)--(\xx,\yy); \fill (\xx,\yy) circle (1.6pt);}
+ \end{scope}
+\end{tikzpicture}
+\caption{At left the dashed chord joins the endpoint floor values.
+At the marked time $a$ it lies strictly above the floor. At right the heavy portion runs from the last
+visit to $a$ before the first visit to $b$. Even this portion may turn back.}
+\label{fig:corner-trim}
+\end{figure}
+
+\subsection*{One stage and the cap}
+Fix the exponent $k$ of Theorem~\ref{thm:main}. Put $R=k+2$, choose a
+large branching factor $Q$, and set $N=Q^R$. At each application we
+allow up to $P=NQ$ prescribed episodes. Section~\ref{sec:count} will
+specify the allowable $Q$ and check this capacity at every application
+needed for the theorem.
+
+The induction must work for any requested signature $(H,G)$ and any
+prescribed list of disjoint episodes for which the construction and
+its recursive calls fit within this capacity. Assume that the
+preceding stage, given such a signature and list, produces a system
+in which every qualifying crossing of \emph{each} listed episode has
+at least $D$ breaks. Thus we can use that stage more than once, with
+different lists and signatures.
+We adapt the nested crossings of~\cite[Proposition~6.1]{OAI},
+collecting the smaller intervals at each depth in one system.
+The geometric step, Lemma~\ref{lem:crossing}, takes three inputs.
+Two, called the \emph{clock} and the \emph{resource}, may be traversed
+from time zero to time one during a single passage. We call these the
+\emph{full inputs}. The third, called the \emph{physical input}, uses
+the original time $x$. The lemma extracts $Q$ subpaths with disjoint parameter interiors
+from a qualifying crossing. From each one we obtain a qualifying
+crossing of either a full input or one episode of the physical input,
+with each affine piece of the subpath yielding at most one piece of
+the recovered path. We apply this step $R$ times, continuing
+the construction only in the physical input.
+At every application take both full inputs from the preceding stage,
+giving them the same list of $N$ episodes in their respective time
+coordinates. The lemma specifies the new physical
+intervals before their system is built. At the innermost application,
+put the preceding stage on these physical intervals as well.
+
+A passage reaching a full input gives an inner path with at least $ND$
+breaks, since each of its $N$ episodes contributes at least $D$. The inner path therefore needs at least $ND+1$ affine pieces. The
+outer subpath needs at least as many pieces, so it has at least $ND$
+breaks. If all passages
+remain physical through $R$ applications, their $Q^R$ terminal portions
+have disjoint interiors and each costs at least $D$. Thus a stage costs
+$ND$ per episode. Starting from $D=1$, the bound per episode after $k$ stages
+is $N^k$. At the top prescribe $N$ episodes and take signature $(0,1)$.
+The full coordinate set serves every root. Crossing the slab $0\le x\le1$
+traverses all $N$ episodes, giving $N^{k+1}$ breaks. Section~\ref{sec:count} shows
+that all intermediate lists fit within the allotted $P$ episodes and
+that the total number of rows, including the three added below, is at
+most $N^2$.
+
+To obtain a polytope, use the cap of~\cite[Lemma~2.2]{OAI}.
+Impose $0\le x\le1$ and an upper bound on $\sum_i y_i$. Each coordinate has an individual lower bound on the slab.
+At either end one can satisfy all transverse rows strictly by taking all
+coordinates sufficiently large, since every row has positive coefficient
+sum. Choose the cap strictly above the sum at both these points. Every
+coordinate is now bounded above as well, by subtracting the lower bounds
+of the others from the cap. Both end faces are nonempty bounded polyhedra,
+so each contains a vertex of the capped polytope. Every facet is the
+intersection of the polytope with a defining hyperplane. Thus there are
+at most as many facets as rows, including the three just added.
+
+At a relative interior point of a $d$-dimensional face, the common
+kernel of the tight equations is the direction space of that face.
+Intersecting it with $dx=0$ leaves dimension at most $d$. The time
+bounds impose no further equation there, and deleting the sum cap
+increases the dimension by at most one. Hence the transverse kernel
+of the original rows has dimension at most $d+1$. Take $d=1$ on an
+open edge and $d=0$ at a vertex. The full coordinate set therefore
+certifies every point of every edge. The graph of a polytope is
+connected, so take a shortest edge walk between the chosen vertices.
+Parametrizing each edge affinely gives a qualifying crossing of
+the slab with fewer interior breaks than edges. This proves
+Theorem~\ref{thm:main} once the construction and the row count have been
+established.
+
+\section{A polygon that forces repeated crossings}\label{sec:polygon}
+
+Let $x$ denote the time in the system we are building. It will be called
+\emph{physical time} to distinguish it from the time $\tau$ in a system
+we have already built. We will recover $\tau$ and a point of the earlier
+system from the coordinates of the new one. Thus a short interval of $x$
+can contain a complete crossing from $\tau=0$ to $\tau=1$.
+
+When we reuse a system in this way, we translate each coordinate by a
+constant so that its floor is positive throughout $[0,1]$. This is
+possible because even one of its affine lower bounds is bounded below
+there. We adjust the right-hand sides for this translation, divide each
+row by the sum of its coordinate coefficients, and adjoin $y_i\ge0$
+on the whole real line. We call the result \emph{normalized}.
+The division preserves tight rows and their kernels. The added rows
+are strict on the slab, so the translation carries certifying sets and
+crossings to those of the normalized system with the same breaks.
+Beyond the slab the added rows bound each coordinate from below.
+
+We build one system from three inputs. Two of them, the clock and the
+resource, each come with $N$ prescribed episodes in their own time.
+Crossing either input from time zero to one traverses all $N$ of its
+episodes. The third input keeps physical time $x$. We choose its
+episodes in the course of the construction. The two clocks, the resource
+and the division of a passage into time windows come
+from~\cite[\S4.1 and Lemma~5.4]{OAI}. Here the supporting lines of
+one polygon determine the readings in all three kinds of window.
+
+\begin{lemma}[Crossing lemma]\label{lem:crossing}
+Fix an integer $r\ge2$ and take a branching number $L$ and a number $V$ of labels
+as in Lemma~\ref{lem:states}. Fix integers $Q,h\ge1$,
+put $P=L^h$, and prescribe at most $P$ disjoint parent episodes with
+rational endpoints. Take two systems from the preceding stage,
+normalize them, and suppose each carries $N$ disjoint prescribed episodes.
+Call the one of signature $(H,G)$ the \emph{clock} and
+the one of signature $(h+2H,V+4VG)$ the \emph{resource}. Suppose that
+every viable set in either system has at least three coordinates and
+that each of its prescribed episodes costs at least $D$ breaks per
+qualifying crossing.
+Write $m$ for the number of resource coordinates and put $B=4Vm+1$.
+
+One can prescribe $2B$ disjoint physical episodes inside each parent
+episode. Take any third system, the \emph{physical input}, with these
+prescribed episodes, individual floors, signature $(H,G)$, and at least
+three coordinates in every viable set. There is then a system with
+individual floors and signature $(H,G)$ in which every viable set
+restricts to a viable set of the physical input. Every qualifying crossing
+of a parent episode contains $Q$ subpaths with pairwise disjoint parameter
+interiors. Each subpath either costs at least $ND$ breaks or yields,
+by projection, a qualifying crossing of one physical episode. In the
+first case the bound follows from a qualifying crossing of $[0,1]$ in
+the clock or the resource. In both cases the crossing used has at most
+as many affine pieces as the subpath.
+\end{lemma}
+
+\subsection{What the scheduler supplies}\label{sec:scheduler-lemma}
+The resource coordinates are called \emph{clients}. Introduce $B$ colors.
+Extend the parent list to $P=L^h$ disjoint episodes by inserting extra
+intervals in a gap. In each episode choose a distinct interior rational
+time for each color, its \emph{probe}. We will recover resource coordinates
+from affine functions of a new set of coordinates. To recover a
+qualifying crossing we must identify a viable set of clients and control
+the tight rows on that set. The \emph{scheduler} supplies these clients
+at the probes. The two properties below are the form of OpenAI's
+scheduler theorem~\cite[Theorem~3.2]{OAI} used in this construction.
+
+Section~\ref{sec:scheduler} constructs a scheduler of signature $(H,G)$
+with ordinary inequalities, including individual floors, and additional
+inequalities called \emph{red rows}.
+Each client $i$ has at most $2V$ classes of outputs. A class $\kappa$
+supplies one affine function $Y_{i,\kappa,\gamma}$ of the scheduler
+coordinates for each color $\gamma$, with nonnegative coordinate
+coefficients, at least one of them positive.
+We call each such output a \emph{representative} of client $i$ in color
+$\gamma$. Its red row initially reads $Y_{i,\kappa,\gamma}\ge0$. Raising
+its lower bound to $\rho$ gives the \emph{red slack}
+$Y_{i,\kappa,\gamma}-\rho$. We impose the red rows when examining the
+scheduler by itself at a probe. The system we are building will impose
+the ordinary rows and use the red slacks in its polygon inequalities.
+We need two properties of the scheduler.
+
+\begin{itemize}
+\item At a probe of color $\gamma$, fix physical time and restrict the
+scheduler to any viable set of its coordinates. Impose all ordinary
+and red rows supported there. At every vertex of this slice, the clients
+with a tight red row of color $\gamma$ form a viable resource set.
+This remains true after sufficiently small independent increases in the
+red lower bounds.
+\item There is a $\delta>0$ such that, at every point satisfying the
+ordinary rows with $0\le x\le1$, any two distinct colors' outputs in the
+same class have sum at least $\delta$. Consequently we may choose small
+raised bounds and an
+$\eta>0$ so that at most one color per class has slack at most $\eta$.
+Indeed, two such slacks would bound the sum of the two outputs by the
+sum of the raises plus $2\eta$.
+\end{itemize}
+
+Let $I$ be the set of clients having at least one class. The full
+scheduler slice at a probe is nonempty by taking all its coordinates
+sufficiently large. Its individual floors exclude lines, so it has a vertex.
+The first property there gives a viable set contained in $I$. We may
+therefore use the resource projected onto $I$ and fill in its missing
+coordinates at the end. The scheduler uses at most $4VBm$ coordinates
+and $O_{r,L,V}(Pm(Bm+2)^c)$ rows for an absolute $c$. Subscripts on
+$O$ specify the parameters on which its implicit constant may depend. For each
+$r\ge2$ we can take $L$ arbitrarily large with $20V\le L^{4/r}$.
+For a resource row supported on $I$, let $s$ count the coordinates in
+its support together with all their request ancestors, counting each
+coordinate once.
+Choose one representative of a common color for each client in that support.
+The scheduler coordinates occurring in these representatives, together
+with their request ancestors, number at most $5s$
+(Section~\ref{sec:count}).
+
+Eventually we will prescribe how the tight outputs of a given client
+and color move together. The following elementary fact permits this.
+
+\begin{lemma}[Fixed normals]\label{lem:basis}
+For a fixed matrix $M$ and bounds $b$, let $b'$ be sufficiently close
+to $b$. If a basis $S$ is feasible for $My\ge b'$, it is feasible for
+$My\ge b$. Every row tight at the basis point for $b'$ is tight at the
+point given by the same basis for $b$. At a generic member $b$ of an
+affine family of bounds, every velocity $\dot b$ tangent to that family
+lifts, at each feasible basis point, to a velocity $\dot y$ with
+$M_i\dot y=\dot b_i$ for every tight row $i$.
+\end{lemma}
+\begin{proof}
+A basis $S$ is a choice of as many independent rows as there are
+coordinates. Its point $y_S=M_S^{-1}b_S$ and every slack $M_i y_S-b_i$
+depend affinely on $b$. There are finitely many such slacks. One that
+is nonzero at $b$ keeps its sign nearby, proving the first assertion.
+For the second, choose $b$ outside the zero sets of the slacks that do
+not vanish identically on the family. Any equality at $y_S$ then holds
+identically on the family. Differentiating gives the required lift
+$\dot y=M_S^{-1}\dot b_S$.
+\end{proof}
+
+Use one small positive raise $\rho_{i,\gamma}$ for all classes of
+client $i$ in color $\gamma$. Choose these raises generically and
+rationally, which is possible simultaneously for the finitely many
+probes and restrictions by Lemma~\ref{lem:basis}. At any vertex of
+such a slice we can now prescribe one velocity per client and color
+on its tight red rows while fixing all tight ordinary rows.
+
+\subsection{Setting the time windows}
+For each color take two disjoint lists of new coordinates. Fix one
+color and write its lists as $A=(A_i)$ and $C=(C_i)$.
+Each is indexed by the coordinates of the clock and carries a copy of
+its requests. Every $A_i$ has the same floor
+$a_0(x)$, and every $C_i$ the same floor $c_0(x)$. We arrange for
+$f=a_0-c_0$ to make one rise in each episode. If
+$E=[E^-,E^+]$ and $x_*$ is this color's probe in $E$, define three
+closed intervals in physical time for this color and episode,
+\[
+\begin{array}{ll}
+ [E^-,x_*-\omega] &\text{early phase},\\
+ {}[x_*-3\omega,x_*+3\omega] &\text{probe band},\\
+ {}[x_*+\omega,E^+] &\text{late phase}.
+\end{array}
+\]
+Take $\omega>0$ rational and small enough that all bands are disjoint
+and internal to their episodes. We can make it as small as needed below.
+Set $w_{\max}=3Q+1$. The function $f$ is zero in the early phase,
+rises affinely to $w_{\max}$ on $[x_*-\omega,x_*+\omega]$ and is
+constant in the late phase. Between consecutive episodes it returns
+affinely to zero on a short interval. To realize this $f$ with convex
+floors, start both floors at $1$ to the left of the first episode.
+For each upward jump $\lambda$ of the slope of $f$ at $\xi$, add
+$\lambda(x-\xi)_+$ to $a_0$. For a downward jump, add its absolute
+value times $(x-\xi)_+$ to $c_0$. This gives the specified difference
+and only $O(P)$ affine pieces in either floor.
+
+The band overlaps each constant phase. Take the closed middle half of
+each overlap for every color in each genuine parent episode. These
+are the $2B$ physical episodes there, all with rational endpoints.
+Install the physical input on their combined list. It has its own
+coordinates and rows. Concatenate its root requests with those of
+the scheduler and of every clock list. In particular, every viable
+set in the combined system restricts to a viable set in each component.
+The physical input and the other components use disjoint coordinate
+sets, with no row meeting both. A direction annihilating the tight
+restricted rows on either side extends by zero to one annihilating all
+the tight restricted rows. Consequently projection onto either side
+preserves qualification.
+
+\subsection{Reading an earlier system from a tangent}
+Adjoin the same constant entry $T_{\rm cap}$ to each clock list, choosing
+it at least as large as all clock-list floors on $[0,1]$. This bounds the minimum
+of each list from above. The entry adds no coordinate or request.
+For our fixed color $\gamma$ form a
+third list $\mathcal H$, indexed by the represented clients, with entries
+\[
+             \mathcal H_i=\epsilon^{-1}
+               \min_\kappa (Y_{i,\kappa,\gamma}-\rho_{i,\gamma})
+               \qquad (i\in I).
+\]
+Here $\epsilon>0$ is a scale to be chosen after fixing the bands and
+the floors. At a point satisfying the ordinary scheduler rows the red slacks
+in this formula can have either sign. Put
+\[
+ a=\min A,\qquad c=\min C,\qquad h_*=\min\mathcal H,\qquad w=a-c .
+\]
+The variable $w$ is read from the point of the new system. Its values
+at the two ends of a passage will determine the time traversed in the
+earlier system.
+
+For this color the same three lists serve every parent episode.
+On their common $w$-axis choose $3Q$ disjoint intervals, called
+\emph{windows}. Each window contributes inequalities to the whole
+system. To read a crossing in one window, we need the inequalities
+from the other windows of this color to be strict there. Put
+$v=a+c+h_*$. In the $(w,v)$-plane we use the upper envelope of $3Q$
+tangents to the parabola $v=w^2/(40Q)$. The tangent at $j$ and its window are
+\[
+     L_j(w)=\frac{2jw-j^2}{40Q},\qquad I_j=[j-\tfrac14,j+\tfrac14]
+     \qquad (1\le j\le3Q).
+\]
+Since $40Q L_j(w)=w^2-(w-j)^2$, the highest tangent is the one with
+$j$ nearest to $w$. On $I_j$ the gap to any other tangent is at least
+$\bigl((3/4)^2-(1/4)^2\bigr)/(40Q)=1/(80Q)$.
+
+For consecutive windows use $D=A,C,\mathcal H$ in cyclic order as the
+\emph{target} list. The earlier system to be read is the clock for
+$A,C$ and the projected resource for $\mathcal H$. We call the other two
+lists \emph{idle}. To obtain the reading associated with $j$, keep the
+idle minima fixed.
+Subtract $u$ from the target minimum so that the resulting $(w,v)$ lies
+on the line $v=L_j(w)$. In the three variables $a,c,h_*$ this line
+equation defines a plane. If
+$\sigma=1,-1,0$ for $A,C,\mathcal H$ respectively, then $v$ falls by
+$u$ and $w$ changes by $-\sigma u$, as shown in
+Figure~\ref{fig:polygon-projection}. The equation
+$v-u=L_j(w-\sigma u)$ therefore gives
+\[
+   u=\frac{v-L_j(w)}{1-\sigma L'_j},\qquad
+   d=\min D-u,\qquad w_*=w-\sigma u .
+\]
+Here $d$ is the target minimum after the subtraction, and $w_*$ is the
+resulting horizontal coordinate.
+Both are affine functions of the two fixed minima. For example, on
+an $A$ window one obtains
+\[
+   (1-L'_j)d=-(1+L'_j)c-h_*-\frac{j^2}{40Q},
+        \qquad w_*=d-c .
+\]
+Thus the input time $\tau$ and coordinates $y_i$ given by
+\[
+              \tau=\tfrac12+4(w_*-j),\qquad
+              y_i=(D_i-d)/\epsilon
+\]
+have a useful independence. The two idle minima determine $\tau$ and
+$d$. Varying the target entries varies the input coordinates while
+keeping its time fixed. In the formula for $y_i$, the index $i$ runs
+only over entries corresponding to input coordinates.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,x=1cm,y=1cm]
+ \begin{scope}[shift={(0cm,.18cm)},x=1.18cm,y=.8cm]
+  \foreach \j in {1,2,3}{
+    \fill[black!8] (\j-.25,-.48) rectangle (\j+.25,2.03);
+    \node[below] at (\j,-.48) {$I_{\j}$};}
+  \begin{scope}
+   \clip (.42,-.48) rectangle (3.6,2.03);
+   \draw[black!65,densely dashed,domain=.4:3.6,samples=50] plot (\x,{(\x-2)*(\x-2)});
+   \foreach \j in {1,2,3}
+    \draw[black!50] (.4,{2*(\j-2)*.4-\j*\j+4})--(3.6,{2*(\j-2)*3.6-\j*\j+4});
+   \draw[line width=1pt] (.4,2.2)--(1.5,0)--(2.5,0)--(3.6,2.2);
+  \end{scope}
+  \draw[->] (.40,-.48)--(3.78,-.48) node[right] {$w$};
+  \node[above] at (2.12,2.10) {Tangent windows};
+ \end{scope}
+ \begin{scope}[shift={(6.55cm,0cm)},x=1cm,y=1cm]
+  \draw[->] (-.25,-.1)--(4.20,-.1) node[right] {$w$};
+  \draw[->] (0,-.2)--(0,2.42) node[above] {$v$};
+  \draw[black!75,line width=.7pt] (.15,.335)--(4.03,.723)
+      node[right] {$L_j$};
+  \coordinate (start) at (2,1.82);
+  \draw[->] (start)--({5/9},{.32+1/18});
+  \draw[->] (start)--(2,.52);
+  \draw[->] (start)--({35/11},{.32+7/22});
+  \fill (start) circle (1.6pt);
+  \node[above] at (start) {$(w,v)$};
+  \node[below] at (.555,.36) {$A$};
+  \node[below] at (2,.50) {$\mathcal H$};
+  \node[below] at (3.18,.62) {$C$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, the middle tangent has been subtracted from the parabola
+(dashed) and its tangents to show their separation within a window.
+Right, the three possible projections onto a tangent, according to which
+minimum is lowered. The target of window $j$ selects one arrow. Its
+endpoint has horizontal coordinate $w_*$, which sets the input time.}
+\label{fig:polygon-projection}
+\end{figure}
+
+Each normalized input row reads $b\cdot y\ge\ell(\tau)$ with
+$\sum_i b_i=1$. In terms of the
+new coordinates this is exactly
+\begin{equation}\label{eq:polygon-row}
+               b\cdot D-d\ \ge\ \epsilon\ell(\tau).
+\end{equation}
+This condition contains minima. To see how to enforce it by affine rows,
+write the plane equation as
+\[
+       (1-L'_j)a+(1+L'_j)c+h_*=-j^2/(40Q).
+\]
+Its coefficients are positive since $0<L'_j\le3/20$. Solving for the
+target minimum shows that each idle minimum has positive coefficient
+in $-d$. Those coefficients stay positive in $-d-\epsilon\ell(\tau)$
+for small $\epsilon$, by affineness and finiteness of the input rows.
+A sum of positive multiples of minima is the minimum of the sums over
+independent choices of entries. Replace each idle minimum by each possible
+entry. Wherever a resource entry $\mathcal H_i$ occurs with positive
+coefficient, choose in turn each class of that client. Impose every
+resulting affine inequality, called an \emph{expansion} of the input row.
+Its coordinate coefficients are nonnegative. Thus a representative with
+positive weight contributes its entire support to the expansion.
+The slack in \eqref{eq:polygon-row} is the least slack of the
+expansions. Since every expansion is imposed, a tight expansion forces
+the input row to be tight at the reading and each chosen term of
+positive weight to attain the minimum it replaces.
+
+For every $j$ with a clock target also impose all expansions of $T_{\rm cap}-d\ge0$.
+The zero floors of the normalized input give $D_i\ge d$ for each real
+entry. The additional cap condition covers the remaining constant entry.
+Thus at every feasible point the displacement $u=\min D-d$ computed
+for each $j$ is nonnegative. Equivalently, $v\ge L_j(w)$ for every $j$.
+
+\subsection{Which rows can be tight?}
+Consider a feasible point with $0\le x\le1$. There are two estimates to establish. A tight expansion must come from
+a tangent close to $(w,v)$, and each red slack occurring in it must be
+close to zero. To see both, put $\theta=\tfrac12+4(w-j)$. If an input
+row is tight, then $\tau=\theta-4\sigma u$ and equality in
+\eqref{eq:polygon-row} becomes
+\[
+ (1+4\epsilon\sigma\ell')u+
+       \sum_i b_i(D_i-\min D)=\epsilon\ell(\theta).
+\]
+For sufficiently small $\epsilon$ the first coefficient is at least
+$1/2$. The terms on the left are nonnegative. The two clock minima lie
+between their positive floors and $T_{\rm cap}$, so $|w|\le T_{\rm cap}$
+and $|\ell(\theta)|$ stays bounded for all the finitely many rows and
+windows. It follows that $u=O(\epsilon)$ and
+$b_i(D_i-\min D)=O(\epsilon)$ for every $b_i>0$. If the cap condition
+is tight, $d=T_{\rm cap}\ge\min D\ge d$ gives $u=0$. The constants
+in these estimates can depend on the two full inputs, the floors and $Q$.
+
+If $w\in I_j$, a different tangent $L_{j'}$ lies below $v$ by at least
+$1/(80Q)$, since $v\ge L_j(w)$. At a tight expansion for $j'$ that
+gap would equal $(1-\sigma L'_{j'})u=O(\epsilon)$. Taking $\epsilon$
+small enough leaves only expansions of $j$ eligible to be tight in
+this color.
+
+For the second estimate observe that $h_*=v-a-c$ is bounded below,
+since $v\ge L_j(w)$ and $a,c,w$ are bounded. At a tight expansion it
+is also bounded above, since then $v=L_j(w)+O(\epsilon)$. Every red
+slack, divided by $\epsilon$, is at least $h_*$. If it is used in a
+tight expansion with idle resource list, this quotient equals $h_*$.
+If the resource is the target, the quotient equals a used
+$\mathcal H_i=h_*+O(\epsilon)/b_i$. Thus all negative red slacks are
+$O(\epsilon)$ in magnitude, and every red slack used in a tight expansion
+has absolute value $O(\epsilon)$. We will use the first bound to restore
+feasibility of red rows near a probe and the second to transfer their
+equalities.
+
+\subsection{Extracting the passages}
+Take a qualifying crossing of a parent episode $E$. At each endpoint
+choose a certifying set of outer coordinates. These two sets may differ.
+Fix either endpoint and its set. Each tight polygon expansion supported on that set
+uses a red representative of its color. On a clock window the resource
+is an idle list, even for a cap condition. On a resource window some
+$b_i>0$. By the estimate just proved this representative's slack is less
+than $\eta$. Each class allows only one such color. Thus at most $2Vm$
+colors have a tight supported expansion at this endpoint. Across both
+endpoints this rules out at most $4Vm$ of the $4Vm+1$ colors. Fix one
+of the remaining colors.
+
+For this color the two clock minima equal their respective floors at
+each endpoint. For example, if $a>a_0$, all $A$-entry floors are strict.
+The only remaining rows involving those entries are polygon expansions
+of this color, none of them tight on the chosen restriction. Each retained
+$A$-coordinate could therefore move freely there. At least three are
+retained because their set is viable for the clock, contrary to the
+kernel bound. The same argument applies to $C$. Consequently
+$w=a_0-c_0$ at the two ends. The continuous function $w$ must traverse
+the interval from $0$ to $3Q+1$, in one order or the other.
+
+Group the windows in triples. For $0\le i<Q$, trim the path in the
+variable $w$ to a crossing of
+$[3i+3/4,3i+13/4]$, which contains exactly
+$I_{3i+1},I_{3i+2},I_{3i+3}$. These $Q$ subpaths have disjoint
+parameter interiors by Section~\ref{sec:induction}. We now consider
+the range of \emph{physical} times $x$ on one such subpath.
+If this range lies in the early phase, trim to its $A$ window, $I_{3i+1}$.
+If it lies in the late phase, trim to its $C$ window, $I_{3i+2}$.
+If it lies in the band, trim to its $\mathcal H$ window, $I_{3i+3}$.
+In each case $w$ crosses the selected window while $x$ remains in the
+indicated phase.
+
+There is one other possibility. A physical time outside the band lies
+either before $x_*-3\omega$ or after $x_*+3\omega$. In the first case
+the range also extends past $x_*-\omega$, since it is not contained in
+the early phase. It therefore contains the entire early overlap.
+In the second case it similarly contains the entire late overlap.
+Between a visit to the least physical time on this subpath and a visit
+to its greatest, trim in $x$ to a crossing of the physical episode in
+that overlap. Projection yields a qualifying physical crossing, with at
+most as many affine pieces. Two different triples can lead to the same
+physical episode. Breaks in the interiors of the two passages are
+distinct because their parameter intervals have disjoint interiors
+(see also~\cite[Figure~3]{OAI}). Figure~\ref{fig:polygon-times} shows
+the same three windows as~\cite[Figure~2]{OAI}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.01cm,y=.6cm,font=\footnotesize,>=Stealth]
+  \fill[black!9] (2.85,0) rectangle (3.95,3.85);
+  \fill[black!9] (5.45,0) rectangle (6.55,3.85);
+  \foreach \y in {.65,1.12,1.68,2.15,2.72,3.19}
+     \draw[black!40,densely dotted] (.05,\y)--(9.2,\y);
+  \draw[fill=white] (.18,.65) rectangle (3.95,1.12);
+  \draw[fill=white] (5.45,1.68) rectangle (8.94,2.15);
+  \draw[fill=white] (2.85,2.72) rectangle (6.55,3.19);
+  \foreach \xx in {5.65,6.35}
+    \draw[black!55,densely dotted] (\xx,0)--(\xx,2.43);
+  \node at (2.08,.885) {$A$ in early phase};
+  \node at (7.55,1.915) {$C$ in late phase};
+  \node at (4.69,2.955) {$\mathcal H$ in band};
+  \draw[->] (.05,0)--(9.45,0) node[right] {$x$};
+  \draw[->] (.05,0)--(.05,3.95) node[above] {$w$};
+  \draw[line width=2.3pt] (3.05,0)--(3.75,0) (5.65,0)--(6.35,0);
+  \draw (.18,.08)--(.18,-.08) (8.94,.08)--(8.94,-.08);
+  \node[below] at (.18,0) {$E^-$}; \node[below] at (8.94,0) {$E^+$};
+  \draw[line width=.85pt,dashed,->] (4.55,.27)--(4.55,2.43)--(7.5,2.43)--(7.5,3.67);
+  \draw[line width=1.3pt] (5.65,2.43)--(6.35,2.43);
+  \foreach \xx in {5.65,6.35}{
+    \fill (\xx,2.43) circle (1.55pt);
+    \fill (\xx,0) circle (1.55pt);}
+\end{tikzpicture}
+\caption{One triple of $w$-windows in a parent episode of physical time $x$.
+Each rectangle pairs the target window with the physical times where it
+will yield a full input crossing. The dashed path avoids all three
+rectangles. Its highlighted portion projects onto the physical episode
+in the late overlap, marked on the $x$-axis.}
+\label{fig:polygon-times}
+\end{figure}
+
+\subsection{Transferring the kernel bound}
+It remains to handle a subpath which crosses one of the three selected
+windows. Its reading already satisfies every input inequality by
+\eqref{eq:polygon-row}. We adapt the clock and resource
+transfers of~\cite[Lemmas~5.1 and~5.2]{OAI} to these polygon readings. To prove that it qualifies, we need a viable set $U$ of input
+coordinates on which the tight rows have kernel of dimension at most two. Fix a point $p$ of the subpath and a viable set
+of outer coordinates certifying $p$. All velocities below keep
+physical time fixed. We will embed the desired input kernel in the
+kernel of the tight outer rows supported on this set.
+
+\emph{Clock window.} Let $U$ be the retained entries of the target
+clock list. They form a viable clock set, and their floors are strict.
+Indeed, early on $w>0=a_0-c_0$ gives $a=c+w>a_0$. Late on
+$w<3Q+1=a_0-c_0$ gives $c=a-w>c_0$. For a vector $z$ in the kernel
+of the tight input rows supported on $U$, move the corresponding clock
+coordinates by the velocities $\epsilon z_i$ and keep all others fixed.
+The only tight outer rows that can see such a motion are expansions
+from this color and this window. A cap condition uses only the two idle
+minima. A tight expansion that uses target entries comes from an input
+row supported on $U$ and tight at the reading. Its velocity is
+$\epsilon b\cdot z=0$. Hence the motion lies in the outer kernel and
+the map $z\mapsto\epsilon z$ on the target entries is injective.
+
+\emph{Resource window.} Here we have to produce $U$ as well as lift its velocities, because
+the resource entries are functions of scheduler coordinates.
+The scheduler gives a viable set of tight clients at a vertex of a
+restricted scheduler slice at the probe. The given point $p$ can be
+anywhere in the band and might violate some red inequalities. We seek
+a vertex at the probe where every supported ordinary scheduler row
+tight at $p$, and every red row used by a tight supported expansion at
+$p$, holds with equality.
+
+On the retained scheduler coordinates at $p$, temporarily set a red
+bound equal to its observed output whenever the red row is violated
+or its representative occurs in any tight supported expansion of any color.
+Leave the remaining red bounds as they are.
+The first choice makes $p$ feasible for all these rows. The second
+makes every output used by a tight expansion equal to its temporary
+bound. The two red-slack estimates give a change of only $O(\epsilon)$
+in every changed bound. The ordinary rows already hold, and their
+bounds differ from those at the probe by $O(\omega)$ since they are
+affine in $x$. In this temporary scheduler slice, intersect the faces
+defined by the rows tight at $p$. Their intersection contains $p$
+and contains a vertex because individual floors
+exclude lines. Choose a basis at that vertex.
+
+Use Lemma~\ref{lem:basis} first with the original raised probe bounds
+as $b$ and these temporary bounds as $b'$. There are finitely many
+probes, bases and restrictions, so a single neighborhood suffices
+before any choice of bands. Choose $\omega$ small enough for the ordinary bounds to stay in this
+neighborhood, fix the floors and cap, and then take $\epsilon$ small enough for the
+red estimates and all preceding inequalities. The chosen basis now
+gives a vertex at the original probe bounds. At this vertex all supported
+ordinary scheduler rows tight at $p$ remain tight. So do all red rows
+set to equality at $p$ by the temporary choice.
+Let $U$ consist of the clients having a tight red representative of
+the selected color at this vertex. The scheduler guarantees that
+$U$ is viable.
+
+For $z$ in the kernel of the tight input rows supported on $U$, give
+each red bound of client $i\in U$ in this color velocity $\epsilon z_i$.
+Prescribe zero to the other client-color pairs. Now use the \emph{second}
+part of Lemma~\ref{lem:basis} at the generic raised bounds. It gives a
+linear motion of the retained scheduler coordinates with exactly these
+output velocities on the tight red rows of the vertex, keeping its tight
+ordinary rows fixed. Keep all other outer coordinates fixed. This map
+is injective because each $i\in U$ has a tight representative with
+the prescribed velocity $\epsilon z_i$.
+
+Check the motion back at $p$. Each tight supported ordinary scheduler row is
+preserved. Every representative in a tight supported expansion has its
+red row tight at the probe vertex, so its velocity is the prescribed
+one. An expansion of another color therefore has zero velocity.
+In our color only the selected resource window can bind. An expansion
+there comes from an input row $b\cdot y\ge\ell(\tau)$ tight at the
+reading. Each client with $b_i>0$ has a chosen tight representative
+at the probe vertex, so belongs to $U$. The two idle clock entries
+are fixed. Since the chosen resource representative was divided by
+$\epsilon$, the velocity of the expansion is
+$\sum_i b_i(\epsilon z_i)/\epsilon=b\cdot z=0$.
+This places the lifted motion in the outer kernel, as required.
+
+In both cases the injection bounds the input kernel dimension by two.
+On a resource window $\sigma=0$, so $w_*=w$ and the endpoint input times
+are exactly $-1/2$ and $3/2$, in some order. On a clock window $|U|\ge3$,
+so at least one input row supported on $U$ must be tight. Its equality
+gives $u=O(\epsilon)$ by the tight-row estimate. Taking $\epsilon$ small
+enough gives $|w_*-w|<1/8$. At the endpoint $w=j-1/4$ the input time
+is then negative, and at $w=j+1/4$ it exceeds one. Thus in both cases
+the endpoint readings straddle $[0,1]$.
+
+\subsection{One inner piece per outer piece}
+OpenAI's straightening lemma uses one chord for a clock reading and
+up to two for a resource reading~\cite[Lemma~5.3]{OAI}. The restricted
+certificate here gives one chord in both cases.
+For the resource, first lift the readings on $I$ to feasible points of
+the full input. The readings depend continuously on the outer point,
+as they use only affine operations and finite minima. Their image along
+the passage is compact. Thus one sufficiently large constant can fill
+every coordinate outside $I$ and make all rows involving such a
+coordinate strict, as in Section~\ref{sec:induction}. The same set $U$
+still certifies each reading.
+
+Along an affine segment, taking a minimum can introduce a break.
+Counting breaks of the reading itself could therefore overcharge the outer path.
+Instead, on each affine piece of the outer passage take the straight
+chord between the readings of its two ends
+(Figure~\ref{fig:polygon-chord}). Both ends are feasible and the input
+system is convex, so the whole chord is feasible.
+
+Choose the viable input set $U$ just found at the parameter midpoint of
+that outer piece. Any input row supported on $U$ and tight at the
+midpoint reading has at least one tight expansion there. This one
+affine expansion has nonnegative slack on the entire outer piece.
+A nonnegative affine function vanishing at an interior point is zero
+at both ends. At either end the least expansion slack is therefore zero.
+By \eqref{eq:polygon-row} this least slack is $\epsilon$ times the input
+row's slack, so the input row is tight at both endpoint readings.
+It stays tight along the chord by affineness. Thus every equation
+defining the input kernel on $U$ at the midpoint reading holds on
+the whole chord. The same $U$ certifies every point of the chord.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.92cm,y=.72cm,font=\footnotesize,>=Stealth]
+ \draw[line width=.75pt] (.2,0)--(1.8,1.12)--(3.7,.48);
+ \foreach \p in {(.2,0),(1.8,1.12),(3.7,.48)} \fill \p circle (1.65pt);
+ \draw[fill=white,line width=.55pt] (1,.56) circle (2.1pt);
+ \node[below right,inner sep=1pt] at (1.02,.44) {midpoint};
+ \node[above] at (1.83,1.34) {Outer path};
+ \draw[->] (4.2,.58)--(5.7,.58) node[midway,above] {read};
+ \draw[dashed,line width=.75pt] (6.15,0)--(6.85,.95)--(7.75,1.12)
+        --(8.5,.55)--(9.65,.48);
+ \draw[line width=.75pt] (6.15,0)--(7.75,1.12)--(9.65,.48);
+ \foreach \p in {(6.15,0),(7.75,1.12),(9.65,.48)} \fill \p circle (1.65pt);
+ \draw[fill=white,line width=.55pt] (6.85,.95) circle (2.1pt);
+ \node[above] at (7.9,1.34) {Input readings and chords};
+\end{tikzpicture}
+\caption{The hollow points are an outer midpoint and its reading.
+The dashed reading can have a break inside an outer piece. A supported input row tight at the
+hollow reading is also tight at both solid endpoint readings, so the
+straight chord preserves its equality.}
+\label{fig:polygon-chord}
+\end{figure}
+
+Consecutive chords meet at their common endpoint reading, even if
+their certifying sets differ. Trim the resulting path in $\tau$ to
+a crossing of $[0,1]$. Trimming keeps at most one inner piece per
+outer piece. On this slab the added zero floors are strict, and undoing
+the translation gives a qualifying crossing in the original input
+coordinates. It crosses each of the $N$ disjoint prescribed episodes,
+so it costs at least $ND$ breaks. This proves Lemma~\ref{lem:crossing}.
+
+\section{The scheduler at a probe}\label{sec:scheduler}
+
+At a probe of color $\pi$ we must find a viable set of resource
+coordinates, the clients, for which a red output of color $\pi$ is tight.
+The following alternative drives the proof. At a vertex, either one of
+the current client's outputs is tight, or the same question passes to
+all the clients in one of its child lists. This is the vertex
+alternative of~\cite[Lemma~12.1]{OAI}. We adapt its local inequalities
+and their assignment to requests from~\cite[\S\S11 and~13]{OAI}.
+In the second case an equality
+obtained at a child must still be an equality when read at the parent.
+
+Time and coordinates carry different tree structures. For the time tree,
+use the padded list of $P=L^h$ episodes from Section~\ref{sec:scheduler-lemma}.
+At height $t$ partition this list, in time order, into blocks of
+$L^t$ episodes. A positive-height block has $L$ child blocks, called its
+\emph{sites}. Each episode has one probe of each color. The coordinates belong to a forest whose
+nodes, the \emph{modules}, have disjoint
+coordinate sets. The roots have height $h$, and each child at height
+$t-1$ attaches to a single label of its parent at height $t$. Each
+positive-height module has $V$ labels.
+A module uses the same coordinates on every time block of its height.
+The vertex argument applies to any such finite forest. We will specify its relation
+to the requests after proving the vertex alternative.
+
+Associate a real number $u_i$, called a price, to each label $i$.
+If every site had a private label, its own price test could simply be
+$u_i\le0$. We need substantially fewer labels. A \emph{bundle} is a set
+of labels assigned to one site. A \emph{test} of this bundle is an
+inequality $\sum_i w_i u_i\le0$ with nonnegative weights supported on
+the bundle and $\sum_i w_i=1$. A test \emph{meets} a set of
+labels if some label in the set has positive weight. A \emph{state} is
+a nonnegative vector with one entry per label.
+
+\begin{lemma}[Numerical states]\label{lem:states}
+For each integer $r\ge2$ there are arbitrarily large $L$ for which we
+can assign bundles from $V$ labels to $L$ ordered sites, with $20V\le L^{4/r}$.
+The bundles of a single site are pairwise disjoint.
+The conclusions below hold for every choice of finite,
+nonempty sets of rational probes in the $L$ successive sites.
+\begin{enumerate}
+\item Given an upper bound on the prices and $e>0$, the tests can be chosen
+so that any price vector satisfying this bound and all the tests of a
+bundle has a label $i$ in that bundle with $u_i\le0$ and the following
+additional property. If this selected $u_i$ is below $-e$, every test
+of the bundle giving $i$ positive weight is strict.
+Each bundle has $O_r(1)$ tests, with supports independent of the bound and tolerance.
+\item At each probe $x$ of the block there is a nonempty finite set
+$S_x\subset\mathbb R_+^V$ with $|S_x|\le(T+4)^V$, where $T$ depends only
+on $r,L$. Each state has at least one positive entry, and every positive
+entry is at least one. Each state
+vanishes on a bundle of the site containing $x$ and has a positive entry
+in the support of every test of another site that meets this bundle.
+\item For each $c\ge0$, the values $m_c(x)=\min_{s\in S_x} c\cdot s$ are
+convex on the probes. Wherever $m_c(x)>0$ there is an affine lower support
+touching only at $x$.
+\end{enumerate}
+\end{lemma}
+
+Convexity on the probes means convexity of the piecewise affine
+interpolant of the displayed values. An affine lower support agrees with the value at the specified probe
+and lies at or below all other values. A strict lower support touches only at that probe.
+Section~\ref{sec:states} proves the lemma.
+
+\subsection{The local inequalities}
+We first prescribe slices at the probes. Later in this section we realize
+all these slices by affine rows in physical time. In each slice let $x$
+be its probe, $\pi$ its color, and $o_\gamma=\mathbf1_{\{\gamma=\pi\}}$.
+An \emph{output} is a form in the coordinates of a module and its
+descendants. Outputs come in classes of one per color. The module produces
+some classes directly, and propagates the others from its children.
+Propagation keeps all colors of a class together, so every class can be
+traced back to the single module that produced it.
+
+An output has a lower bound, its \emph{floor}, initially zero. We will
+need a vertex argument for a module and its whole subtree with the
+following allowance. The floors on the outputs of that module may be
+raised independently by amounts $a_j\in[0,\eta_t]$, where $\eta_t>0$
+is chosen at height $t$. Descendant modules keep their initial bounds.
+This is the allowance that will let
+an equality descend from parent to child. At the roots these output
+floors become the red rows.
+
+A height-zero module has just one class, with coordinates $v_\gamma$.
+If $x_\gamma$ is the probe of color $\gamma$ in this episode, impose the
+ordinary bound $v_\gamma\ge I|x-x_\gamma|-1$. Choose a single $I$ so that
+$I|x_\gamma-x_{\gamma'}|>3$ for distinct colors in each of the finitely
+many episodes. Adding the two ordinary bounds and using the triangle
+inequality gives $v_\gamma+v_{\gamma'}>1$ throughout the local model.
+At $x_\pi$ the ordinary
+bound on $v_\pi$ is $-1$, so at a vertex its retained coordinate must
+attain its output floor, since it occurs in no other tight row. Here we may take $\eta_0=1/2$.
+
+At height $t>0$, each label has two common coordinates $W,p-W$ and
+two coordinates $F_\gamma-W,G_\gamma-p/2$ per color. These are the
+coordinates in which all inequalities have nonnegative coefficients.
+At fixed time we may equivalently use $W,p,F_\gamma,G_\gamma$, an
+invertible linear change of variables. The two directly produced classes
+at this label have outputs $F_\gamma$ and $G_\gamma$.
+
+Write $v_j$ for a local output of a child attached at this label. Here
+$j$ specifies its class and color. The module is built after its children.
+On the current site $s$, the child coordinates have already been
+translated so that an output with local value $v_j$ has value
+$D_s(x)+v_j$ in the installed child. The parent propagates it as
+\begin{equation}\label{eq:sch-propagation}
+                Y_j=p+\epsilon\bigl(D_s(x)+v_j\bigr).
+\end{equation}
+Thus all outputs propagated through one label share the one number $p$.
+Changing it adjusts all their floors by the same amount when read in the
+child. We omit the label index until several labels occur in a formula.
+
+Set $\delta=\eta_{t-1}/16$. At this height we take the nonnegative
+child shifts as given. On site $s$ write $D_s=T_s+R$, with $T_s$
+affine and $R$ a strictly convex quadratic satisfying $0\le R\le\delta/8$
+on the slab. Across the whole block the
+shift is a convex piecewise affine function plus $R$. Choose a function
+$g>0$ on the probes such that both $g$ and each $g+o_\gamma$ are concave
+there. One may add a large constant to a sufficiently concave quadratic.
+Choose $0<\lambda<\delta/4$ so small that the child shift plus
+$2\lambda(1-2o_\gamma)$ has convex sample values for each color. Strict
+convexity of the shift and finiteness of the probes permit this choice.
+Here $\epsilon>0$ is a scheduler parameter chosen separately at each
+positive height, before the polygon scale in Section~\ref{sec:polygon}.
+Choose $g,\lambda$ uniformly over the blocks at this height. Take $K_0$
+larger than $0$, $\lambda/4$, and every $T_{s'}(x)+\delta$, using each
+affine continuation at every probe of its block. Put
+$\mu=(K_0+1)\epsilon$, $\eta_t=\epsilon\lambda/4$ and $z=W-g$.
+The ordinary bounds at each label are
+\[
+ \begin{aligned}
+ p&\ge\max\{-K_0\epsilon,z-3\mu\}, & F_\gamma&\ge z-o_\gamma,\\
+ && G_\gamma&\ge (p+\epsilon D_s)/2+\epsilon\lambda(1-2o_\gamma).
+ \end{aligned}
+\]
+We call the bounds relating $p$ to $z$, $F_\gamma$ to $z$, and
+$G_\gamma$ to $p$ the \emph{links}. Their coefficients are shown in
+Figure~\ref{fig:sch-label}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+  val/.style={draw=black!70,fill=black!3,inner xsep=6pt,inner ysep=3pt},
+  coeff/.style={fill=white,inner sep=1.5pt,font=\footnotesize}]
+ \node[val] (z) at (0,0) {$z=W-g$};
+ \node[val] (p) at (3.3,0) {$p$};
+ \node[val] (y) at (7.1,0) {$Y_j$};
+ \node[val] (f) at (0,-1.3) {$F_\gamma$};
+ \node[val] (g) at (3.3,-1.3) {$G_\gamma$};
+ \node[val] (v) at (7.1,-1.3) {$D_s+v_j$};
+ \draw[->] (z)--(p) node[midway,coeff] {$1$};
+ \draw[->] (z)--(f) node[midway,coeff] {$1$};
+ \draw[->] (p)--(g) node[midway,coeff] {$1/2$};
+ \draw[->] (p)--(y) node[midway,coeff] {$1$};
+ \draw[->] (v)--(y) node[midway,coeff] {$\epsilon$};
+\end{tikzpicture}
+\caption{One label at positive height. Each arrow gives the coefficient
+of its source in a lower bound or output. A unit motion of $z$, with the
+child fixed, can preserve all three link slacks by moving $p,F_\gamma$ by
+one and $G_\gamma$ by one half.}\label{fig:sch-label}
+\end{figure}
+
+Impose a floor $a_j\in[0,\eta_t]$ on each output and a lower bound
+$\eta_t$ on the sum of any two distinct colors of the same class. For every site $s'$,
+impose its tests on the prices
+$u^{s'}_i=-p_i/\epsilon-T_{s'}(x)-\delta$. The lower bound on $p_i$
+bounds these prices above independently of $\epsilon$. Thus the weights
+for tolerance $\delta/2$ may be fixed before choosing $\epsilon$ small.
+For example, the bounds on $F_\gamma-W$ and $G_\gamma-p/2$ each use
+one coordinate, and a price test uses a nonnegative weighted sum of the
+$p_i$. Every row has nonnegative coefficients in the chosen coordinates.
+In particular a retained row involving $Y_j$ retains the whole support
+of $v_j$, and hence the child floor $v_j\ge0$.
+
+\subsection{The signal and the vertex it selects}
+To use a state's zero bundle at a vertex, we first express a condition
+on coordinates by inequalities. Let $Z=\operatorname{conv}(S_x)+\mathbb R^V_+$,
+the set of vectors lying coordinatewise above a convex combination of states.
+Write $z_i=W_i-g(x)$, and let $z^+_i=\max(z_i,0)$ and
+$z^-_i=\max(-z_i,0)$. Choose a positive constant $A\ge1$, specified below.
+The extra inequalities, called the \emph{signal rows}, are
+\[
+ W_i\ge0,\qquad c\cdot z\ge A
+ \quad\text{for the vertices of}\quad
+ D_x=\{c\in[0,1]^V:\ c\cdot s\ge1\text{ for every }s\in S_x\}.
+\]
+The all-ones vector lies in $D_x$ because each state has an entry at
+least one. There are at most $(|S_x|+2V)^V$ choices of $V$ independent tight
+bounds defining such a vertex. Since the inequalities are linear in
+$c$, they then hold throughout $D_x$.
+
+Put $C=A+\sum_i z^-_i$. The signal inequalities $c\cdot z\ge A$ are
+equivalent to
+\[
+                             q:=z^+/C\ \in Z.
+\]
+Indeed $q\in Z$ gives $c\cdot z^+\ge C$ for $c\in D_x$, and
+$c\cdot z^-\le\sum_i z^-_i$. Conversely, if $q\notin Z$, separation
+gives $c\cdot q<\min_{s\in S_x}c\cdot s$ with $c\ge0$.
+For example, take the vector from $q$ to its nearest point in $Z$.
+The coordinate rays of $Z$ force every coefficient of this vector to be
+nonnegative. Since $q\ge0$, the displayed minimum is positive and we may
+scale it to one. Replacing every $c_i>1$ by one keeps $c\cdot s\ge1$ because
+a state affected by this change has an entry at least one there.
+Now set $c_i=1$ wherever $z^-_i>0$. This cannot reduce $c\cdot s$ and
+does not increase $c\cdot q$, since $q_i=0$ at these coordinates.
+We have obtained $c\in D_x$ with
+$c\cdot z=C(c\cdot q)-\sum_i z^-_i<A$, as required.
+
+These tests admit affine right sides in time. For a listed $c$ at $x_0$,
+we have $m_c(x_0)\ge1$. Translate its strict affine lower support down to a function $b$ with
+$b(x_0)=1$. Impose $c\cdot W\ge A b(x)+g(x_0)\sum_i c_i$.
+This gives the required test at $x_0$. At any other probe of the same
+block, its own signal gives $z^+/C\in\operatorname{conv}(S_x)+\mathbb R_+^V$. This and $W\ge z^+$ imply $c\cdot W\ge A m_c(x)$. All the
+gaps $m_c(x)-b(x)$ there are strictly positive. Choose a single
+$A\ge1$ large enough that after multiplication by $A$ they exceed
+$V\max g$. The new row is then strict at every other probe of that block.
+
+\subsection{Which label passes an equality to the children}
+Work in the subtree of one module, restricting to any set of coordinates
+that retains all the common coordinates of this module and all its coordinates
+of the probed color $\pi$. All statements about rows below concern the rows
+supported on this restriction. Consider a vertex of this system with the
+allowed output raises. If some $F_\pi$ or $G_\pi$ attains its floor then
+the module gives the required equality directly. Suppose instead that
+every such floor is slack. We shall find a label through which the
+task can pass to the children.
+
+\emph{The gap between small and large labels.}
+At each label the retained coordinate $F_\pi-W$ occurs only in the
+$F_\pi$ link, its output floor, and its pair rows. Some such row must
+be tight, for otherwise this coordinate could move in both directions.
+If a pair involving $F_\pi$ is tight, its other color $\gamma$ satisfies
+$z\le F_\gamma=\eta_t-F_\pi\le\eta_t\le\mu$.
+If every such pair is slack, the link gives $z=1+F_\pi>1$.
+Call the labels in these cases \emph{small} and \emph{large}, respectively.
+
+\emph{The state selected by the vertex.}
+Fix the child coordinates and fix $z_i$ at the small labels. Then the
+negative part $z^-$, and hence $C$, is fixed under small changes of the
+large entries. We claim that $q$ is a vertex of the slice of $Z$ fixing
+all its small coordinates. Otherwise choose a nonzero two-sided motion
+in this slice, and multiply its velocity by $C$ to obtain the change in
+the large $z_i$. Change $W_i,p_i$ and each retained $F_{i,\gamma}$ by
+this amount and each retained $G_{i,\gamma}$ by half as much.
+Figure~\ref{fig:sch-label} shows why these changes preserve the three
+link slacks. Membership in $Z$ preserves the signal tests, and
+$W_i=z_i+g(x)>0$ at each label being moved.
+
+It remains to check the other rows that can change. At a large label
+$p_i\ge z_i-3\mu>1-3\mu$. For small enough $\epsilon$ this exceeds
+$1/2$. Consequently each incident price test has a price
+$-p_i/\epsilon-T_{s'}-\delta$ tending to $-\infty$ with a fixed
+positive weight, while its other prices are bounded above. Every such
+test is strict. A retained $Y$ exceeds $1/2$, by the nonnegative child
+output and shift. The $G$ link gives $G_\gamma\ge p_i/2-\epsilon\lambda$,
+and $F_\gamma\ge z_i>1$ for $\gamma\ne\pi$. All these quantities exceed
+$\eta_t$ for small $\epsilon$. Their floors and their pair rows are then
+slack, since the other member of a supported pair has a nonnegative
+floor. The floor and pairs of $F_\pi$ are slack by hypothesis and by the
+definition of a large label. Thus the proposed motion would preserve the
+vertex's tight rows in both directions, a contradiction.
+
+The small coordinates of $q$ lie in $[0,\mu/C]$. Set those coordinates
+to zero, keeping the tight basis of the slice vertex. More explicitly,
+write the slice as the fixed inequalities for $Z$ and equations for its
+small coordinates. By Lemma~\ref{lem:basis}, every basis feasible for
+these sufficiently small right sides is feasible when they are zero.
+Its solution changes by $O(\mu/C)$, by linearity of the basis solution.
+There are only finitely many choices of small coordinates and bases
+over all the probes, so $\epsilon$ can be chosen once.
+The zero slice is a face of $Z$. Each of its vertices is a state. Indeed, a positive contribution from the orthant would permit a coordinate motion,
+and a nontrivial convex combination of states would permit a motion along
+a segment. Thus for a state $s_*$ we have $z^+=Cs_*+O(\mu)$.
+It vanishes on all small labels by construction. If it vanished at a
+large label then $z_i^+=O(\mu)$ there, contrary to $z_i>1$.
+The left panel of Figure~\ref{fig:state-slice} illustrates the passage
+to the zero slice.
+
+\emph{The price at the selected label.}
+By Lemma~\ref{lem:states}, $s_*$ vanishes on a bundle of the current
+site $s$. Its labels are therefore small. At each of its labels $z-3\mu\le-2\mu<-K_0\epsilon\le p$, so the price link is slack. Every foreign price test meeting the bundle is
+strict, since it reads a large $p$ at a positive entry of $s_*$.
+Other bundles of site $s$ are disjoint from this one. Take the
+label $i$ supplied by the bundle's own price tests in Lemma~\ref{lem:states}
+and put
+\[
+       \theta=-p_i/\epsilon-D_s=\delta+u_i^s-R\le\delta .
+\]
+At this label $Y_j=\epsilon(v_j-\theta)$. Thus $\theta$ is the amount
+by which a zero parent floor raises the child's floor. To descend it remains to prove $\theta>0$.
+The right panel of Figure~\ref{fig:state-slice} shows the ranges we must consider.
+The two $G$ links give
+\[
+ G_\pi\ge-\epsilon(\theta/2+\lambda),\qquad
+ G_\gamma\ge\epsilon(\lambda-\theta/2)\quad(\gamma\ne\pi).
+\]
+
+% The price ranges adapt the lower panel of sch:fig:regimes in the illustrated edition.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth]
+ \begin{scope}[x=1.22cm,y=.72cm]
+  \fill[black!8] (0,2)--(2,0)--(2.8,0)--(2.8,2.9)--(0,2.9)--cycle;
+  \draw[->] (-.10,0)--(3,0) node[right] {$q_1$};
+  \draw[->] (0,-.14)--(0,3.15) node[above] {$q_2$};
+  \draw[thick] (0,2.9)--(0,2)--(2,0)--(2.8,0);
+  \draw[densely dashed] (.45,0)--(.45,2.9);
+  \fill (.45,1.55) circle (1.55pt) node[right] {$q$};
+  \fill (0,2) circle (1.55pt) node[left] {$(0,2)$};
+  \fill (2,0) circle (1.55pt) node[below] {$(2,0)$};
+  \node[below] at (.45,0) {$\alpha$};
+  \node at (1.85,2.1) {$Z$};
+ \end{scope}
+ \begin{scope}[xshift=5.1cm]
+  \draw[->] (0,2.05)--(3.92,2.05) node[right] {$\theta$};
+  \foreach \xx/\val in {1.10/{-2\lambda},2.13/0,3.38/\delta}{
+    \draw[black!50,densely dotted] (\xx,.26)--(\xx,2.05);
+    \draw (\xx,2.00)--(\xx,2.10) node[above] {$\val$};}
+  \draw[<-,thick] (0,1.48)--(1.10,1.48);
+  \draw[fill=white] (1.10,1.48) circle (2pt);
+  \draw[thick] (1.10,.88)--(2.13,.88);
+  \foreach \xx in {1.10,2.13} \fill (\xx,.88) circle (2pt);
+  \draw[thick] (2.13,.28)--(3.38,.28);
+  \draw[fill=white] (2.13,.28) circle (2pt);
+  \fill (3.38,.28) circle (2pt);
+  \node[anchor=west] at (3.72,1.48) {$p_i$ can move both ways};
+  \node[anchor=west] at (3.72,.88) {$G_\pi\le0$ at the link};
+  \node[anchor=west] at (3.72,.28) {child floor $v_j\ge\theta+a_j/\epsilon$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, for states $(0,2)$ and $(2,0)$, the slice $q_1=\alpha$ of $Z$
+has vertex $(\alpha,2-\alpha)$ for $0<\alpha<2$. Sending $\alpha$ to zero
+gives $(0,2)$. Right, for the selected label, a two-sided motion
+would contradict extremality, and $G_\pi\le0$ would contradict its
+slack floor. The remaining interval gives the child a positive raise.}
+\label{fig:state-slice}
+\end{figure}
+
+\begin{enumerate}
+\item If $-2\lambda\le\theta\le0$, each nonprobed $G$ is at least
+$\epsilon\lambda>\eta_t$. All pairs involving $G_\pi$ are slack, so
+$G_\pi$ must meet its link. Its link value
+$\epsilon(-\theta/2-\lambda)$ is nonpositive, contradicting its slack
+floor.
+\item If $\theta<-2\lambda$, then
+$u_i^s=\theta-\delta+R<-\delta/2$. The selection rule makes every
+incident test of the chosen bundle strict. All other incident tests are
+foreign and were already seen to be strict. The price floor is strict as well, since equality
+would give $u_i^s=K_0-T_s-\delta>0$. Since the child outputs are nonnegative,
+$Y_j\ge-\epsilon\theta>2\epsilon\lambda$ wherever retained.
+Every nonprobed $G$ also exceeds $2\epsilon\lambda$. The probed $G$
+has slack floor by hypothesis, and its pair rows have a nonprobed
+partner. Thus the floors and pairs of $G$ and $Y$ that might change
+are all slack. Varying $p_i$ and half as much each retained $G$ at
+this label preserves all tight rows, again contradicting extremality.
+\item Hence $0<\theta\le\delta$. The floor $Y_j\ge a_j$ becomes exactly
+$v_j\ge\theta+a_j/\epsilon$, an allowed child raise in
+$(0,2\delta]\subset[0,\eta_{t-1}]$, since $a_j/\epsilon\le\lambda/4$.
+Moreover the sum of a supported pair of $Y$'s is at least
+$\epsilon(16\delta-2\theta)>\eta_t$, by the child's own pair gap.
+Fix the parent. A two-sided motion of a single child with these new floors
+would preserve its old zero floors and all its descendant rows.
+The only other affected rows are the parent's $Y$ floors, equivalent
+to the new child floors, and its strict pair rows.
+Such a motion would contradict the parent vertex. Thus each child
+attached at this label is a vertex with the indicated raises. The identity
+$Y_j-a_j=\epsilon(v_j-\theta-a_j/\epsilon)$ transfers a tight floor
+in that child back to the parent.
+\end{enumerate}
+All choices of $\epsilon$ can be made uniform over the finitely many
+probes and coordinate restrictions at this height.
+
+\subsection{Realizing the slices with affine inequalities}
+We now realize the prescribed probe slices in a single system in time.
+Install the descendant output floors at zero and keep the root output
+floors as separate red rows. The raises passed to a child in the vertex
+argument are consequences of its parent's floors at that probe.
+The difficulty is that the same coordinates have different roles in
+different blocks of the same height. We arrange that an inequality
+from one block is redundant at all the probes in the other blocks.
+
+Proceed from the leaves upward. Below the root height, choose a knot $b$ in every gap between successive
+blocks. The convex function $S(x)=\sum_b(x-b)_+$ has an affine
+continuation $S_E$ from each block $E$, strictly below $S$ at all probes
+in other blocks. Take $T_E=MS_E$ and $D_t=MS+R$, where $R$ is a small
+positive multiple of $x^2$. Choose $R$ small enough for the next height's
+tolerance. At the root take $D_h=0$. Translating each of the four types
+of coordinates $W,p-W,F_\gamma-W,G_\gamma-p/2$ by $D_t/2$ translates every output by $D_t$,
+with the children already installed. At height zero translate each
+$v_\gamma$ by $D_t$. Every row introduced at the current module has a
+positive coefficient on at least one of its own coordinates, so its
+right side gains a positive multiple $cD_t$. Rows introduced below this
+height use only descendant coordinates.
+
+For a probe $x_j$ of $E$ let $b_j$ be an affine function attaining the
+required bound there, in coordinates with the children already installed.
+In particular the child contribution $D_s$ in~\eqref{eq:sch-propagation}
+is already part of the propagated output. The signal supports were just constructed. For ordinary
+rows the bounds have convex sample values by the two arms of the leaf
+bound, affinity of $T_{s'}$, concavity of $g,g+o_\gamma$ and the choice of
+$\lambda$ for the $G$ link. Install in physical coordinates the affine
+right side
+\[
+      b_j(x)+c\{MS_E(x)+R(x_j)+R'(x_j)(x-x_j)\}.
+\]
+At $x_j$ the expression in braces is the full shift $D_t(x_j)$.
+At another probe of $E$, $S_E=S$ and the tangent remains below $R$,
+so the required local bound implies this row. At a probe outside $E$,
+subtract the actual shift $cD_t$ from the new right side. The result
+is at most $b_j(x)-cM(S(x)-S_E(x))$. In local coordinates the left
+side has a finite lower bound independent of $M$, from the individual
+coordinate floors and the already installed children. The gap $S-S_E$
+is positive at every such probe. A single $M$ makes all these rows
+strict because there are finitely many choices of rows and probes at
+this height. Any feasible point on a coordinate restriction extends by
+raising omitted coordinates, so the same assertions hold on restrictions.
+At height zero we use both affine arms of each leaf bound as local rows.
+At the root the single block needs no shift. We impose the constant pair
+bounds there throughout the slab. They ensure the root pair gaps even
+when the red floors are removed.
+
+\subsection{Matching the modules to the requests}
+Fix the desired scheduler signature $(H,G)$. We explain how its request
+lists are populated while we read the larger request tree of the resource.
+Each resource request is a client. A module created for that request
+produces its own classes of outputs, and each such class propagates to
+a unique root. There its output floors are precisely that client's red
+representatives.
+
+A call of the construction reads a list of resource requests. It keeps
+a module height $t$, the attachment for new modules (either a root or
+a given parent's label), one scheduler list for the common coordinates,
+and one list for each color. Initially $t=h$, the attachment is at the
+root, and all these lists are the same scheduler root list. For each
+request in the resource list create a module at this attachment. Put
+its common coordinate requests in the current common list and the
+requests for coordinates of color $\gamma$ in that color's current
+list. Requests inserted in a shared list keep their individual child lists.
+
+The following choices specify which resource child lists to read.
+At positive height each label has two common coordinate positions and
+two positions for each color. A \emph{position} specifies which of the
+two coordinates, as well as the label. At height zero there is only
+one position per color and no common coordinate.
+\begin{itemize}
+\item For a price label $i$ at positive height, read the corresponding
+resource child list at height $t-1$, attaching its modules to label $i$
+of the present module. Keep all the scheduler lists.
+\item For a common position and a scheduler letter, replace the common
+list by the child list at that letter of the request in the chosen
+position. Read the corresponding resource child list with the new lists
+and the same height and attachment.
+\item For a color position and a letter, make this replacement in
+\emph{every} color list, at the same position and letter in that color.
+Read the corresponding resource child list at the same height and
+attachment. For example, choosing the position of $F$ at label $i$
+means choosing $F_{i,\gamma}-W_i$ in color $\gamma$ for every $\gamma$.
+\end{itemize}
+A list can be advanced only while it has positive remaining depth.
+There are at most $V$ price letters, $2VG$ common letters, and $2VG$
+color letters. Along a branch, $t$ decreases at most $h$ times, and
+each type of scheduler list advances at most $H$ times. Thus the full
+resource signature $(h+2H,V+4VG)$ supplies a child option whenever the
+construction calls for one. Other options of the full resource tree
+need no modules. The definition of serving a request requires only
+one successful option. A designated option with an empty child list is
+already served. At most one module is created per resource coordinate.
+
+We verify viability. Fix a viable restriction of the scheduler and
+a vertex of its slice at a probe of color $\pi$. At each call we require
+that the common list and the $\pi$ list are served. The geometric
+induction hypothesis covers \emph{every} module at the call's attachment,
+including those read later from another list. Its restricted subtree is
+at a vertex under allowed raises, and each tight output floor propagates
+to a tight root floor. At the initial call the shared root list is served.
+All module roots have the vertex property there because their systems
+use disjoint coordinates.
+
+If a required common or $\pi$ coordinate is missing, its request in
+a served list must have a served child list at some letter. Choose the
+corresponding resource option of the second or third kind. The new modules
+have the same attachment, so the hypothesis already covers them.
+This choice also preserves the service of
+the two required lists. Only the probed color list needs to be served
+when all color lists advance. If all required coordinates are present,
+a tight immediate output of color $\pi$ exhibits the client itself.
+At height zero the retained $v_\pi$ always attains its floor. At positive
+height, in the absence of such an output the vertex argument selects a
+price label. Every child attached there inherits a vertex with allowed raises,
+and every tight child floor propagates. The option of the first kind
+therefore preserves both facts.
+
+In either descent we are proving service of the selected list of
+\emph{all} child requests. Induction on the remaining resource depth
+shows that the clients with a tight root output of color $\pi$ serve
+every initial request. Finally a client has at most $2V$ directly
+produced classes and propagation preserves their colors and origins.
+This gives the class bound used in Section~\ref{sec:polygon}.
+Section~\ref{sec:count} counts the rows and their supports.
+\section{Numerical states from a marking}\label{sec:states}
+
+We must produce the states and price tests of Lemma~\ref{lem:states}.
+The construction of numerical states from paths follows
+\cite[Theorem~7.1 and \S7.3]{OAI}.
+The proof has two parts. First we assign each site several bundles of
+labels. A tree rooted in that site will select one bundle and a path.
+For each foreign test meeting the bundle the path must avoid at least
+one label of that test.
+We then turn these paths into numbers. A state coordinate is positive
+when such an avoiding path exists, and its size is chosen so that
+joining two trees gives convexity in the time variable.
+
+For this purpose put the probes on a uniform time grid, adding points
+as needed. The ordered grid points are called \emph{layers}. Each site
+is a consecutive run of layers with two blank end layers and at least
+one interior layer, called a micro layer. Consecutive sites have distinct
+adjacent blank end layers. We use \emph{west} for the direction of
+decreasing layer number and \emph{east} for increasing layer number.
+A \emph{term} is a finite tree whose nodes lie on layers. A node is a
+leaf or has exactly two children, one on each neighboring layer. Nodes
+on the two outermost layers must be leaves. The tree with root at a
+given node and containing its descendants is its \emph{subterm}.
+We call a term blank or micro according to the layer of its root.
+A path follows children to a leaf. A turn is a change from an east
+step to a west step or conversely.
+
+\begin{lemma}[One-scale marking]\label{lem:marking}
+For each integer $C\ge50$ there are arbitrarily large powers of two $q$
+such that the following holds for $\ell=q^C$ sites. There are a finite
+probability space $\Omega$ and an integer $M$, depending only on $C,q$.
+For every choice of site widths, each outcome marks a set of micro terms
+so that each micro term is marked with probability at least $q^{-5}$.
+In every outcome, from every blank term there is a path with at most $M$
+turns on which all marked terms, if any, lie in one site different from
+its starting site.
+\end{lemma}
+
+This is the Primary Lemma of~\cite[Lemma~7.2]{OAI}.
+Appendix~\ref{app:marking} gives a variant of its proof. A mark belongs to a
+particular term, so a path meets a mark at a node if its subterm is
+marked. The widths in the lemma are the numbers of layers per site.
+The same finite experiment for all widths will let us apply the lemma
+to a block and then to larger blocks containing it.
+
+\subsection{An index that can be avoided}
+Choose $C\ge\max(50,8r)$ and a power $q$ supplied by the marking lemma
+with $q\ge2\log_2 \ell$, where $\ell=q^C$. Let $m$ grow and put $L=\ell^m$.
+Following the index construction of~\cite[Lemma~7.3]{OAI}, think of
+the number of a site as an address with $m$ base-$\ell$ digits.
+At scale one, consecutive groups of $\ell$ sites form blocks. At each
+higher scale group $\ell$ preceding blocks into a larger block. In any
+block its $\ell$ children are the sites for an application of the marking
+lemma, with only the two outermost layers of each child now blank.
+Cut a term at the boundary of a block by deleting the descendants of
+any node on either of the two outermost layers of that block. Every
+path of the cut term is an initial part of an actual path. A newly
+created leaf lies on the boundary. Before that boundary is reached,
+cutting commutes with taking subterms.
+
+A term rooted in a finest micro layer starts strictly inside its child
+at every scale. In each of its $m$ enclosing blocks, at least a fraction
+$q^{-5}$ of the outcomes mark its cut term. We need a short common list
+of tuples from which \emph{every} micro term can choose a tuple marking
+it at all scales. The good tuples for a term form a product of $m$
+subsets of $\Omega$, each of measure at least $q^{-5}$. Under independent
+draws at the $m$ scales the product has measure at least $q^{-5m}$. Sample $q^{7m}$
+independent tuples. A given product is missed with probability at most
+$\exp(-q^{2m})$. There are at most $2^{m|\Omega|}$ possible products,
+regardless of the grid or number of trees. For large $m$ the union
+bound is less than one. Fix a list hitting them all.
+
+For each distinct micro term select one such tuple. Fix all the path
+and bit choices below once for this term, so that its index is the same
+in every larger term containing it as a subterm. Starting at its
+root, descend west until reaching a genuine leaf or a
+blank at the edge of the starting finest site. In the latter case, the
+first-scale experiment gives a path in the cut tree from that blank
+to a leaf. If this is a newly created leaf, it is at the edge of the first
+block. That whole block is the child containing the original root at the
+next scale. The leaf is a blank of this child, so we
+can apply the next component of the same tuple. Repeating reaches a
+genuine leaf, since the outermost block is the whole grid.
+
+At scale $a$, number the $\ell$ child sites $0,\ldots,\ell-1$ in binary.
+The portion of our path in the $a$-th escape meets marked subterms in
+at most one child, different from its starting child. If it meets any,
+record a bit position that distinguishes the two child numbers, together
+with the starting child's value of that bit. For an unused scale or a
+scale with no mark, record any position and its correct starting value.
+The tuple and these $m$ bit choices are the \emph{index} emitted by
+the term. Equal indices require both the same tuple in the fixed list
+and agreement of these recorded bits. Figure~\ref{fig:sch-scales}
+illustrates the binary comparison of~\cite[Figure~4]{OAI}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.59cm,y=.67cm,font=\footnotesize]
+ \foreach \j in {0,1,2,3}{
+  \draw[black!70] ({4*\j},.38) rectangle ({4*\j+4},.84);
+  \node at ({4*\j+2},.61) {$\j$};
+  \foreach \k in {0,1,2,3}{
+   \draw[black!45] ({4*\j+\k},0) rectangle ({4*\j+\k+1},.38);}}
+ \node[anchor=east] at (-.2,.60) {blocks};
+ \node[anchor=east] at (-.2,.15) {sites};
+ \fill[black!19] (6,0) rectangle (7,.38);
+ \draw[thick] (6,0) rectangle (7,.38);
+ \foreach \k in {0,1,2,3}{\node at ({4.5+\k},.19) {$\k$};}
+ \fill[black!5] (4,-.18) rectangle (8,-1.63);
+ \fill[black!20] (7,-.18) rectangle (8,-1.63);
+ \draw[black!55] (4,-.18) rectangle (8,-1.63);
+ \foreach \j in {5,6,7}{\draw[dashed,black!50] (\j,-.18)--(\j,-1.63);}
+ \fill[black!5] (0,-1.63) rectangle (16,-3.2);
+ \fill[black!20] (8,-1.63) rectangle (12,-3.2);
+ \draw[black!55] (0,-1.63) rectangle (16,-3.2);
+ \foreach \j in {4,8,12}{\draw[dashed,black!50] (\j,-1.63)--(\j,-3.2);}
+ \draw[very thick] (6.6,-.10)--(6,-.18)--(4.8,-.55)--(8,-1.63)--(9.7,-2.08)--(2.6,-3.0);
+ \foreach \p in {(6,-.18),(8,-1.63),(2.6,-3.0)}{
+  \filldraw[fill=white,draw=black] \p circle (2pt);}
+ \fill (6.6,-.10) circle (2pt);
+ \foreach \p in {(7.5,-1.46),(8.9,-1.87),(9.0,-2.17)}{
+  \fill \p circle (2pt);}
+ \node[anchor=east] at (3.75,-.88) {first escape};
+ \node[anchor=west] at (10.4,-2.73) {second escape};
+\end{tikzpicture}
+\caption{Two scales of the index construction, illustrated with four
+children per block. Read the path downward from site $2$ of block $1$.
+Its first escape meets marks only in site $3$ of that block, its second
+only in block $2$ (dark shading). In binary, the low bit distinguishes
+sites $2,3$, and the high bit distinguishes blocks $1,2$.}
+\label{fig:sch-scales}
+\end{figure}
+
+Consider any micro subterm visited by the path outside the original
+finest site. The initial straight portion never leaves that site, so the
+subterm occurs on an escape at some scale $a$. If it emitted the starting
+index, the $a$-th component of its tuple would mark its cut term at that
+scale. Taking subterms commutes with cutting along this escape, so the
+node would be in the exceptional child. Its recorded bit would then
+have the wrong value. This proves that the starting index recurs along
+the path only in the starting site. Blanks emit no index. There are at
+most $M$ turns per escape and at most one extra turn where each escape
+begins. Thus the path has at most $T=m(M+1)$ turns. The number of
+possible indices is at most
+\[
+               q^{7m}(2\log_2 \ell)^m\le q^{8m}=L^{8/C}.
+\]
+
+\subsection{Site labels and price tests}
+An index controls where a path can return. It does not distinguish
+enough of the individual labels in tests. We now construct one finite
+pattern of tests and use it for every site and every index.
+
+We need an orientation in which every $2r$ positions have a common
+predecessor, a position pointing to all of them. This is a form of
+Sch\"utte's tournament problem~\cite[\S3]{Erdos}, for which Graham and
+Spencer gave an explicit construction~\cite{GS}. We use the following
+comparison of a point and a set from the bounded labels of Alon et
+al.~\cite[\S4, Lemma~2]{Alon}.
+Put $X=\{1,\ldots,2r(2r+1)+1\}$. Take as positions the pairs
+$(i,S)$ with $S\subset X$, $|S|\le 2r$, $i\notin S$. Direct $(i,S)$
+toward $(j,T)$ if $j\in S$ and $i\notin T$, and orient all remaining
+pairs in a fixed order. Every $2r$ positions have a common predecessor.
+Take their first entries as $S$, and choose $i$ outside all their sets
+and first entries. These exclude at most $2r(2r+1)$ elements of $X$.
+Then $(i,S)$ points to every chosen position by the orientation rule.
+
+For prices $u_v\le K$, choose $\tau>0$ with $(r-1)\tau K<e$. Impose
+\[
+        u_v+\tau\sum_{w\in F}u_w\le0
+\]
+for every set $F$ of $r-1$ positions to which $v$ points. Among $2r$
+positive prices, some position would point to at least $r-1$ others
+because the average number of outgoing edges among $2r$ positions
+is $(2r-1)/2$. Choosing $r-1$ such neighbors would violate a test.
+There are therefore fewer than $2r$ positive prices.
+If a price lies in $[-e,0]$, it already satisfies the selection property.
+Otherwise all nonpositive prices are below $-e$. Extend the positive
+positions to a $2r$-set and take its common predecessor $v$. It is
+outside that set, so its price is nonpositive. In a test containing
+$v$, either $v$ is the leader or the leader points to $v$. No positive
+leader can point to $v$, because $v$ points to all positive positions.
+The leader thus contributes less than $-e$ and the followers at most
+$(r-1)\tau K<e$. Every test containing $v$ is strict.
+
+For the site labels we adapt the polynomial evaluations
+of~\cite[\S7.3]{OAI}. There the sites are encoded over a finite field,
+as in the codes of Reed and Solomon~\cite[p.~300]{RS}. We evaluate
+integer polynomials. Number the positions $1,\ldots,a(r)$. Encode a site number $0\le s<L$
+by the polynomial $P_s$ whose coefficients are its $r$ base-$b$ digits,
+where $b=\lceil L^{1/r}\rceil$. The letter at position $v$ is
+$(v,P_s(v))$. A test uses $r$ positions, so its letters determine
+$P_s$ and hence its site. A label is a triple $(\iota,v,c)$ of index, position
+and value. At every position allow all integers from $0$ to
+$rb(a(r)+1)^r$. This alphabet contains every evaluation and has at
+least two elements. For a fixed index $\iota$, the bundle of site $s$ is
+\[
+                \{(\iota,v,P_s(v)):1\le v\le a(r)\}.
+\]
+Bundles with different indices are disjoint. A test of another site
+meeting this bundle must have the same index, but at least one of its
+$r$ letters lies outside the bundle. Otherwise the two polynomials
+agree at $r$ distinct integers and the sites coincide. Transfer the
+position tests to these labels and normalize each row to weight one.
+At fixed $v$ there are $O_r(b)$ possible integer evaluations, since
+the $r$ coefficients are digits below $b$ and $v$ is bounded in terms
+of $r$.
+Thus $V=O_r(L^{8/C+1/r})$ and $20V\le L^{4/r}$ for large $L$.
+
+\subsection{States at the probes}
+Choose a uniform grid containing the rational probes of a block. Make it
+fine enough to put two consecutive blank layers in every inter-site gap
+and a blank beyond each end probe. The other layers are micro. An indexed
+micro term emits all the labels of the bundle of its site belonging to
+its index. A path \emph{avoids} a label if no subterm on it, including
+its initial and final subterms, emits that label. We need a score that increases when the first step of an avoiding
+path is deleted. Ordinary path length could grow
+unboundedly as we refine the grid. What we need instead is a height
+which decreases along the path and takes only a bounded number of
+different values \emph{at each fixed starting layer}.
+
+For a path from
+layer $j$ of the grid $0,\ldots,n$, append a formal west arrow to its
+direction word. A run is a maximal consecutive string of identical
+directions in this augmented word. If the path is nonempty and there
+are $\kappa$ runs, give it height
+\[
+        \kappa(n+1)+
+        \begin{cases}
+          j,& \kappa\text{ odd},\\
+          n-j,& \kappa\text{ even}.
+        \end{cases}
+\]
+The last run is west, so the parity of $\kappa$ determines the first
+direction. Removing the first step either deletes a run or lowers the
+distance to the boundary in the first direction by one. In both cases
+height strictly decreases. The second summand varies by at most $n$, while
+losing a run reduces the first by $n+1$. Give the empty path height zero.
+
+For each label, define the term's score to be the largest value of
+$3^{-\text{height}}$ among paths to a leaf that avoid this label and
+have at most $T+2$ augmented runs. An empty path is available at an
+avoiding leaf. Give score zero if there is no eligible path. Every
+path with at most $T$ turns satisfies the run bound. At a fixed layer
+there is one nonempty height per run count, hence at most $T+4$
+scores including zero and one. Let $S_j$ be the set of score vectors
+of all terms rooted at layer $j$. This set is nonempty since the leaf is
+a term at every layer. At a probe the root is micro. It emits every
+label of its own bundle, so every path starts with such an emission and
+all the corresponding scores are zero. A foreign test meeting the bundle
+has the same index and contains a letter absent from the starting site.
+The path constructed for the index avoids this label. Inside the starting
+site the letter is absent, and outside it the index is absent. The test
+therefore has a positive score at this label. To see that every state
+at a probe has some positive coordinate, choose any position $v$ and
+any allowed value $c\ne P_s(v)$ for the starting site $s$. The same path
+avoids $(\iota,v,c)$, where $\iota$ is the starting index.
+
+The score of a suffix explains the choice of the base three. Deleting
+the first step lowers the height by at least one while preserving
+avoidance, so it increases the corresponding path value by at least a
+factor of three (Figure~\ref{fig:states-suffix}).
+
+% Adapted from the height and subtree panels of sta:fig:heights.
+\begin{figure}[htbp]
+\centering\small
+\begin{minipage}{.56\linewidth}
+\centering
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Layer&$3$&$4$&$5$&$4$&$3$&$2$&$3$\\
+Next step&E&E&W&W&W&E&\\
+Height&$36$&$35$&$29$&$28$&$27$&$21$&$0$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{.38\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=.66cm,font=\footnotesize,>=Stealth]
+ \node (p) at (0,0) {$y$};
+ \node (l) at (-1.18,-1.55) {$u$};
+ \node (r) at (1.18,-1.55) {$v$};
+ \draw[->,gray] (p)--(l);
+ \draw[->,line width=.85pt] (p)--(r);
+ \node[below] at (-1.18,-1.72) {$j-1$};
+ \node[above] at (0,.21) {$j$};
+ \node[below] at (1.18,-1.72) {$j+1$};
+\end{tikzpicture}
+\end{minipage}
+\caption{At left, the successive suffixes of a path on layers $0,\ldots,7$.
+The initial word $\mathrm{EEWWWE}$ acquires a final $\mathrm W$, so its
+four runs give height $4(7+1)+(7-3)=36$. At right, if a maximizing
+path for label $i$ enters the right child, its suffix witnesses
+$v_i\ge3y_i$. The choice of child may depend on $i$.}
+\label{fig:states-suffix}
+\end{figure}
+
+Finally, join terms from layers $j-1$ and $j+1$ as the children of one
+term at $j$. If their states are $u,v$ and the parent's is $y$, then
+$3y\le u+v$ coordinatewise. Indeed, for each positive score, the suffix
+of a maximizing path is eligible in one child and has smaller height. Hence at least one of $u_i,v_i$ is at least $3y_i$,
+as the other is nonnegative. For $c\ge0$ take children minimizing $c\cdot s$ in their respective
+layers. Writing $m_j=\min_{s\in S_j}c\cdot s$ gives
+\[
+                       3m_j\le m_{j-1}+m_{j+1}.
+\]
+Here $m_j\ge0$, so $2m_j\le m_{j-1}+m_{j+1}$, strictly if $m_j>0$.
+On a uniform grid this says exactly that the successive slopes of the
+linear interpolant increase weakly, and increase strictly at a positive
+value at an interior grid point. A line through such a point with
+slope strictly between its two neighboring slopes lies below the
+interpolant at every other grid point. At the left or right endpoint
+choose a slope strictly smaller than the first or larger than the last,
+respectively.
+This remains true on keeping only the actual probes.
+
+Every eligible nonempty path has height at most $(T+2)(n+1)+n$.
+Multiply all the states of a block by the same power
+$3^{(T+2)(n+1)+n}$. Every positive entry is now at least one.
+This multiplication preserves zeros and strict supporting lines and
+completes the proof of Lemma~\ref{lem:states}.
+\section{Counting the defining inequalities}\label{sec:count}
+
+As in~\cite[\S\S6.3 and~13.5]{OAI}, we count the coordinates of
+a row together with their ancestors to bound the number of substitutions.
+Here we must also account for each repeated row and show that the lists
+of physical episodes fit in $P=NQ$. The count must be uniform as $Q$ grows.
+The order in which we choose the parameters matters. First fix $k$ and
+the number $R$ of splittings in a stage. At most $t=kR$ applications
+occur along a branch of the construction. We shall choose the integer
+$r$ next. At that accuracy the scheduler supplies fixed integers $L,V$
+with $20V\le L^{4/r}$. Finally let $Q$ run through powers of $L$, so
+that $P=NQ$ is a power of $L$ and $h=\log_L P$ is an integer.
+Constants in the row count may depend on these fixed choices. We need
+the factors multiplying $P$ and $QF$ in one application to have exponents
+in $P$ tending to zero as $r$ grows, where $F$ counts rows of a full input.
+
+\subsection*{The cost of one application}
+Let $n_{\rm clk}$ and $m$ be the numbers of clock and resource coordinates,
+$F_{\rm clk}$ and $F_{\rm res}$ their row counts, and $B=4Vm+1$ the number of colors.
+The constants $T$ and $V$ in Table~\ref{tab:rows} are from
+Lemma~\ref{lem:states}. The physical input
+is installed once. Table~\ref{tab:rows} counts the other rows. Start with the
+support of a resource row and add every request ancestor of a coordinate
+in that support. Count each coordinate once, including any supported
+coordinate absent from the request forest. Let $s$ bound the size of the
+resulting set. This additional
+count matters because a red representative may itself involve several
+coordinates on the way to the root.
+
+\begin{table}[htbp]
+\caption{Row counts before any redundant inequality is removed. Each
+target count is for one window of that type in one color. In a block
+with $n$ probes we count one affine row for each test at each probe,
+including the two separate arms of a leaf bound.}
+\label{tab:rows}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Family of rows & Upper bound \\
+\midrule
+Tests from $D_x$ in a module block & $n\bigl((T+4)^V+2V\bigr)^V$ \\
+Other rows in a module block & $O_{r,L,V}\bigl(n(Bm+2)^2\bigr)$ \\
+Pair rows imposed throughout the slab & $2VmB^2$ \\
+Clock target & $(F_{\rm clk}+1)(n_{\rm clk}+1)\,2Vm$ \\
+Resource target & $F_{\rm res}(n_{\rm clk}+1)^2(2V)^s$ \\
+Floors on the clock lists & $2Bn_{\rm clk}(2P+1)$ \\
+Initial and normalization floors & $O(P)$ per initial coordinate, one extra row per coordinate at normalization \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For each module its blocks partition the $PB$ probes, and there are at
+most $m$ modules. A module and its descendants originate at most $2Vm$
+classes in total. Thus the module has at most $2VBm$ outputs, accounting
+for the quadratic bound on their floors and pairs. At most $V$ disjoint
+bundles per site contribute $O_r(1)$ price tests each. We also impose
+one constant pair row for each root class and pair of colors throughout
+the slab, as in Section~\ref{sec:scheduler}. For a clock
+target, a row or the cap test is evaluated
+with one idle clock entry and one resource representative. For a resource
+target one chooses two idle clock entries and a representative for each
+client used. Each of the $Q$ triples per color has two clock targets
+and one resource target, giving the multiplicities $2QB$ and $QB$ for
+the two target counts. Each clock coordinate has two copies per color,
+and each floor has at most $2P+1$ affine arms.
+
+It remains to bound $s$ itself. In the attachment of
+Section~\ref{sec:scheduler}, trace an output backwards, from the root
+where it is read to the module where it was first formed. Each propagation
+uses the price at the parent label, hence its two common coordinates $W$
+and $p-W$. An advance of a common list adds one request ancestor. An
+advance of the color lists adds at most one per color, hence at most two
+even for a pair row. Two outputs paired in one class have the same
+origin and follow the same chain. The common and color ancestors along
+that chain cost at most $2(h+2H)$. Within one module a price or signal
+test uses at most two common coordinates per label, and a pair involves
+at most two colors at one label. Thus $2(h+2H)+8V+4$ bounds the
+coordinates and ancestors of every local row.
+
+For a resource row supported on represented clients, all the substituted
+outputs are of one color. Trace their paths together. The input forest
+on the support and its ancestors has at most $s$ edges. Each edge accounts for at most two new
+coordinates. A price edge adds the two common coordinates at its label,
+and a list advance adds one common or one chosen-color ancestor. At
+each of the at most $s$ origins
+the unpropagated output uses at most three coordinates (for example,
+$G_\gamma=(G_\gamma-p/2)+(W+(p-W))/2$). Hence all the representatives
+together use at most $2s+3s=5s$ coordinates and ancestors. Each idle
+clock entry adds at most $H+1$ more. For a clock target the clock row
+retains its own ancestors, with at most one idle clock path and one
+resource output added. A row in the physical input retains all its
+original coordinates and ancestors.
+
+\subsection*{Uniformity of the count}
+The largest resource signature requested in one step is
+$(h+2H,V+4VG)$, starting from $(0,1)$ at the top. After $a$ such
+increases the depth is $(2^a-1)h$ and the alphabet has size at most
+$(5V)^a$, since $V+4VG\le5VG$ for $G\ge1$. Here $a\le t$. Counting
+words in the three initial trees now gives at most
+$(20V)^{O_t(h+1)}$ coordinates. A subsequent application adds at most
+$2B n_{\rm clk}+4VBm$ coordinates to its physical input. This is a polynomial
+of fixed degree in the old coordinate counts, because $B=4Vm+1$.
+Composing at most $t$ such bounds changes only the constant in
+$O_t(h+1)$. If $s_{\rm phys},s_{\rm clk},s_{\rm res}$ bound the
+supports together with their ancestors in the three inputs, the
+preceding paragraph bounds this quantity in the output by
+\[
+ \max\{s_{\rm phys},s_{\rm clk},5s_{\rm res}\}+2h+6H+8V+4.
+\]
+Here $H$ is the requested depth at this application. After at most $t$ applications the bound is
+$O_t(h)+O_{t,r,L,V}(1)$. In particular $(2V)^s$, the factor
+potentially exponential in support size, is at most a constant times
+$P^{c_t/r}$, since $(20V)^h\le P^{4/r}$.
+
+We can bound every list length before placing the episodes. The three
+initial request trees depend only on their signature. At each later
+application the coordinate estimate gives an upper bound $\bar m$ on the
+resource size from the preceding estimates alone. A list of $n$ actual
+parents therefore sends at most $2(4V\bar m+1)n$ intervals to the
+physical input. Padded parents send none, and each full input restarts
+with $N$ episodes. When constructing the system we first build the two
+full inputs, read the actual $m$ and $B$, and then place the physical
+intervals. Along a branch of length at most $t$, the product of the
+list-growth factors is at most a constant times $P^{c_t/r}$.
+Enlarge $c_t$ and the constant once so that the coordinate counts, this
+product, and the factors multiplying $P$ or $QF$ in
+Table~\ref{tab:rows} have a common integer upper bound $U\ge1$ with
+\[
+                      U\le C_{t,r,L,V} P^{c_t/r}.
+\]
+Here $c_t$ is independent of $r,L,V$. This order of dependence is the
+reason for keeping the coefficient of $h$ separate from the fixed
+additive constant in the support estimate. Once $r$ gives $U=o(Q)$,
+all lists descending from $N$ episodes fit in $P=NQ$ for large $Q$.
+We may then use the row estimates at every application.
+
+Suppose the preceding stage uses at most $F$ rows on each required list
+and signature. Since each coordinate already has an individual floor,
+normalizing a full input at most doubles its row count. Absorb this factor
+in $U$. A single application adds at most $UP$ local rows and
+$UQF$ rows for the full inputs. Along the physical chain in
+Figure~\ref{fig:stage} these row counts add. There are $R$ applications and
+the last physical input costs at most $F$. Together with the crossing
+argument of Section~\ref{sec:induction}, this gives
+\begin{equation}\label{eq:stage-counts}
+  D_{\rm new}\ge ND,\qquad
+  F_{\rm new}+P\le(1+RUQ)(F+P).
+\end{equation}
+Indeed the explicit upper bound for one stage is $F+RUP+RUQF$.
+Adding $P$ and using $Q\ge1$ gives the displayed inequality. Initially
+$F\le UP$, so iteration gives
+\[
+ F_k+P\le (U+1)P(1+RUQ)^k
+          \le PQ^k (U+1)(1+RU)^k .
+\]
+It remains to choose $r$. Since $P=Q^{R+1}$, we have
+$U\le C_{t,r,L,V}Q^{(R+1)c_t/r}$. Choose $r$ with
+$(k+1)(R+1)c_t/r<1$, then fix $L,V$ and let $Q$ grow.
+The last two factors in the display are $O(U^{k+1})=o(Q)$.
+In particular $U=o(Q)$, as required for the lists. The row count
+is $o(PQ^{k+1})$, leaving room for the cap and both time bounds. Finally
+$PQ^{k+1}=Q^{R+k+2}=N^2$, since $R=k+2$.
+Together with Lemma~\ref{lem:marking}, proved
+in Appendix~\ref{app:marking}, this completes the proof of
+Theorem~\ref{thm:main}.
+
+\appendix
+\section{A marking for one scale}\label{app:marking}
+
+Recall from Section~\ref{sec:states} that a term is a finite tree on a
+line of layers. A site has a blank layer at each end and micro layers
+between them. A path meets a mark when the subterm rooted at its current
+node is marked. Lemma~\ref{lem:marking} asks for probability at least
+$q^{-5}$ for each individual micro term. It also asks that, for every
+outcome and every blank starting term, some path to a leaf have at most
+$M$ turns and meet marks in at most one site, different from its starting
+site. We start that path by going straight out of the starting site.
+To continue after its first mark, we adapt OpenAI's construction of
+directional tests, small cuts and escape paths~\cite[\S\S8--9]{OAI}.
+Our version assigns a permission to each site and a rank to each key.
+When a round switches direction, the test at each heavy key uses one
+chosen cut. We then use
+one finite experiment for the graphs arising from all site widths.
+
+\subsection{Keys and escape paths}
+Number the sites $0,\ldots,\ell-1$ from west to east. Consider a finite
+acyclic directed graph with two kinds of vertices in each site.
+The vertices called \emph{keys} are divided into a west and an east
+\emph{shore} in each site. A shore may contain many keys. Each remaining
+vertex, called an \emph{interior}, has either a basic move to a
+particular key on each shore of its site or neither basic move. The
+latter case allows for unused table entries. A vertex with no basic moves
+is a leaf. A key is a leaf, or has two
+basic moves. Its inward move goes to an interior of the same site and
+its outward move goes to the facing shore of the adjacent site. The
+outermost shores of sites $0$ and $\ell-1$ have only leaves.
+A \emph{spine} follows basic moves in a single geographical
+direction. For example, an east spine goes inward from a west key,
+through the interior to its east key, and outward into the next site.
+Thus at most three of its moves originate in any site.
+
+At each interior fix an ordered list of interiors for each direction,
+both of length at most $\lambda$. For example, every entry of its east
+list lies in the same site and has the very same east key, or lacks
+one if the listing interior does. The interior
+may jump to any listed entry other
+than itself. We assume the directed graph with these jumps and the basic
+moves is acyclic. We count a jump as one move. Index each possible move by its
+\emph{slot}, namely its basic direction or its position in a direction
+list. A word of slots specifies a path from a given vertex whenever
+the indicated moves exist. Initially all interiors are
+\emph{live}. An interior's direction is \emph{flagged} if its list in
+that direction contains a live entry, called a witness. Any basic move
+or jump from the interior in a flagged direction \emph{charges} its
+key in that direction if the key exists. Only moves from interiors can charge. In particular a jump can
+charge a key without visiting it. Replacing that jump by the basic
+move takes the path to precisely the key charged, at the same cost.
+We call this replacement \emph{redirection}
+(Figure~\ref{fig:journal-gate-fragment}). As the set of live
+interiors decreases, the graph of available moves stays fixed and
+charges can only disappear.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ key/.style={rectangle,draw,fill=white,minimum size=4.8pt,inner sep=0pt},
+ interior/.style={circle,fill=black,inner sep=1.65pt},
+ move/.style={->,line width=.7pt,shorten <=1.3pt,shorten >=1.3pt}]
+ \draw[densely dotted,black!60] (7.5,-.66)--(7.5,1.55);
+ \node at (3.24,1.55) {site $i$};
+ \node at (8.94,1.55) {site $i+1$};
+ \node[key,label=below:{west shore}] (a) at (0,0) {};
+ \node[interior,label=below:{$u$}] (u) at (2.32,0) {};
+ \node[interior,label=above right:{$w$ (live)}] (w) at (4.34,.86) {};
+ \node[key,label=below:{$g$, east shore}] (g) at (6.44,0) {};
+ \node[key,label=below:{west shore}] (b) at (8.94,0) {};
+ \draw[move] (a)--(u);
+ \draw[move] (u)--(g);
+ \draw[move] (g)--(b);
+ \draw[move,densely dashed] (u)--node[above left=-.1ex] {jump} (w);
+ \draw[move] (w)--(g);
+\end{tikzpicture}
+\caption{Squares are shore keys. The horizontal arrows trace an east spine.
+The live interior $w$ is on $u$'s east list and shares its east key $g$.
+The jump $u\to w$ therefore charges $g$. Redirection replaces this jump
+with the single basic move $u\to g$.}
+\label{fig:journal-gate-fragment}
+\end{figure}
+\FloatBarrier
+
+\begin{lemma}\label{lem:journal-gates}
+For each integer $C\ge50$ and arbitrarily large powers of two $q$, every
+such graph on $\ell=q^C$ sites admits the following rule. In finitely many rounds,
+direction coins and independent bits at keys determine a decreasing set
+of live interiors. An interior with two shore keys survives with probability
+at least $\sigma(C)>0$. Conditional on any such draws, independent random choices
+at sites and keys open both of its keys with probability at
+least $q^{-4}q^{-1/3}/4$. From each open key there is a path to a leaf
+using $O_C(1)$ moves per site and charging no open key outside its own
+site. With the draw tables fixed, the decision at a vertex is determined
+by the move slots and site and shore data within $\varrho$ moves of it,
+where $\varrho$ depends only on $C,q,\lambda$.
+\end{lemma}
+
+\noindent\emph{Proof of Lemma~\ref{lem:journal-gates}.}
+Put $K=4C$. Here $h$ counts merger rounds in the graph of sites.
+For definiteness take $h=12C(3^{2K}+1)$ and let $a$ range over
+the powers $2^{3Ch\,3^{2K}d}$ as the positive integer $d$ grows. Set
+\[
+ q=a^{h/C},\qquad \ell=a^h,\qquad
+ t_i=q^{-1/3}a^{i/h},\qquad \zeta=a^{-1/C}.
+\]
+Then $(a^2q^{-1/3})^{1/3^{2K}}=o(a^{-2})$ as $a\to\infty$.
+A site receives permission with probability $t_0$, and each key $g$
+receives a uniform rank $V_g\in[0,1]$, all independently. Only comparisons
+with the finitely many rank cutoffs matter. Equivalently, draw the
+interval containing the rank, with probability equal to its length.
+Each round has a fair direction coin shared by all blocks and an
+independent fair bit at each key. We call these the structural draws.
+They determine which interiors remain live, hence which moves charge
+keys. The site permissions and key ranks then determine which keys
+are open. In a coverage estimate we fix the structural draws, so
+the test paths and the keys they charge are fixed. We take probability
+over the permissions and ranks. All asymptotic estimates let
+$a$ tend to infinity with $C,K,h$ fixed.
+
+In a block of consecutive sites, a \emph{west test} of budget $e$ from
+a vertex is the family of paths from it to a leaf or to a first west exit
+with the following allowance. A member, called a \emph{test path}, stays
+in the block until it ends or exits. It may begin with any
+prefix of its east spine free of charge against the budget. In the
+remaining path at most $e$ moves may originate in each site. Charges
+to keys on the initial spine still count. Define east tests by
+reflection. A set of keys \emph{covers} the test if every path allowed
+by the test charges one of these keys. A path \emph{misses} the set
+if it charges none of them. Prepending a straight east segment to a
+west test path keeps its budget. Appending a whole budget-$b$ test path to
+another path uses at most $b+3$ additional moves per site, counting
+its free spine.
+
+After round $i<h$, each block has $a^i$ sites and the blocks share a
+direction. Write $O_i$ for the open keys in the block. Choose either
+no site to ignore, or one site in the block whose permission and all
+ranks are fixed at arbitrary values. Write $Z$ for the keys of that
+site, or the empty set. Uniformly in this choice and the starting
+vertex, our induction hypothesis is
+\[
+ \Pr(O_i\setminus Z\text{ covers the block's test at budget }\beta_i)
+       \le t_i .
+\]
+Here the test uses the shared direction. We also keep track of the
+fact that, once the structural draws are fixed, openings in a block
+use only the permissions and ranks of that block. At the end of the proof we
+will prescribe the draws at an interior's own site and use this
+bound to estimate the chance of an escape past all other sites. At round zero
+choose west, and open a key when its site has permission and
+$V_g\le1/q$. The straight west path in a one-site block charges at most
+one key. Its chance to charge an open key is at most $t_0$, giving the
+bound at $\beta_0=4$.
+
+For each ordinary merger $1\le i<h$, merge $a$ child blocks and orient their old direction west
+by reflection. Put
+\[
+ b=\beta_{i-1}+3,\qquad s=b+3,\qquad b_+=b+Ks,\qquad U=a t_{i-1}.
+\]
+A child test path missing the open keys leads either to a leaf or into
+a fresh child farther west. Choose such a path by a fixed rule using
+only the draws in the child just entered. Its exit determines the
+next starting vertex before the next child's permissions and ranks
+are inspected. Conditional on the past, the induction hypothesis
+bounds the chance of failing in that child by $t_{i-1}$. A union
+bound over at most $a$ children gives $U$. On success the concatenated
+path uses at most $b$ moves per site, since it visits each child once.
+Thus old coverage in the merged block has probability at most $U$,
+also with one site fixed and ignored. The target for the next round is smaller by a factor
+$U/t_i=a^{1-1/h}$. We impose a further condition on the old open keys. We estimate
+which small sets of these keys could still block every path, then
+choose the new flags so that a path can get past them. Until the flags
+are changed, coverage uses the preceding round's flags throughout.
+
+\subsection{Screening and the weight of cuts}\label{sec:journal-screening}
+To count small sets of keys that block west test paths, we first
+record the independent choices required to open their keys.
+A \emph{pin} records either a site's permission or a key's rank
+comparison $V_g\le p$, where $p=q^{-1}\zeta^{i-1}$. A set $T$ of
+pins is \emph{present} when all its pins succeed. Denote this event by
+$[T]$. Its probability $r(T)$ is the product of the individual
+probabilities. Two distinct keys at one site share its permission, so
+their required pins have probability $t_0p^2$.
+
+Let $A_g$ be the event that every budget-$b$ west test path from $g$
+in the merged block charges an old open key outside $g$'s site. We know
+$\Pr(A_g)\le U$. Later we must bound this probability when several
+pins are prescribed. Many sets blocking the paths could share a key,
+and prescribing its pin could make all those sets more likely.
+The screen at $g$ therefore requires both an escape ($A_g$ fails)
+and, for every present set $S$ of at most $2K$ pins,
+\[
+        \Pr(A_g\mid[S])\le\alpha_{|S|},\qquad
+                       \alpha_j=U^{1/3^j}.
+\]
+The conditional probabilities in this test are fixed before the draw.
+The draw determines which sets are present. By induction $A_g$ uses
+only draws in the merged block. Deleting outside pins from a violating
+set leaves its conditional probability unchanged and can only lower
+its threshold. The screen therefore uses only this block. An old open
+key whose screen succeeds is \emph{screened}. A set of keys \emph{passes}
+when every one of its keys is screened.
+
+\emph{A bound for prescribed pins.}
+How often can a few present pins make a rare event likely?
+We use the following estimate both for screening and for counting
+cuts.\footnote{The screen bound in~\cite[Lemma~8.1]{OAI} uses the Fourier
+basis for independent biased bits~\cite[\S\S8.1 and~8.4]{OD}.}
+Give each set $S$ of at most $d$ pins a weight $w_S\ge0$, and put
+$W=\sum_S w_S$. Suppose that for every nonempty $T$ the sets
+containing $T$ have total weight at most $cr(T)$, where $c\ge0$.
+Let $E$ be an event of probability
+$\mu$, possibly depending on other draws as well. If $\Pr(E\mid[S])\ge u>\mu$
+for each $S$ of positive weight, then
+\begin{equation}\label{eq:journal-pins}
+                  (u-\mu)^2 W\le (2^d-1)c\mu .
+\end{equation}
+Indeed, put $X_S=\mathbf1_{[S]}/r(S)$ and $G=\sum_S w_S X_S$.
+Then $\operatorname{Cov}(\mathbf1_E,X_S)=\Pr(E\mid[S])-\mu$, so
+$\operatorname{Cov}(\mathbf1_E,G)\ge(u-\mu)W$. To bound
+$\operatorname{Var}G$, fix $S$ and group its partners $S'$ by their
+exact intersection $T=S\cap S'$. Independence gives
+$\operatorname{Cov}(X_S,X_{S'})=1/r(T)-1$. For $T=\varnothing$ this
+vanishes. For any other $T$ it is at most $1/r(T)$, and the group
+weighs at most $cr(T)$ because each partner contains $T$. Thus each
+of at most $2^d-1$ groups contributes at most $c$. Multiplying by
+$w_S$ and summing gives $\operatorname{Var}G\le(2^d-1)cW$.
+Since $\mathbb EG=W$, the covariance with $\mathbf1_E$ equals
+$\mathbb E[\mathbf1_E(G-W)]$. Cauchy--Schwarz bounds its square by
+$\mu\operatorname{Var}G$, giving~\eqref{eq:journal-pins}.
+
+In particular, take a fixed list of sets of at most $d$ pins, each
+of which raises the probability of $E$ to at least $u$. Whenever
+some listed set is present, choose one by a fixed rule. Give each set its
+probability of being chosen as weight. Choosing a set containing $T$
+requires $[T]$, so $c=1$, and $W$ is the probability that some listed
+set is present. By~\eqref{eq:journal-pins} this probability is at most
+$(2^d-1)\mu/(u-\mu)^2$.
+
+\emph{How often do keys pass together?}
+For a set $B$ of at most $K$ keys, let $\widehat B$ consist of one
+rank pin per key and one permission pin per occupied site. If $B$ has
+positive probability of passing, we claim that
+\[
+              \Pr(B\text{ passes}\mid[\widehat B])\ge\tfrac12.
+\]
+First consider one screen at $g$. Fix at most $2K$ pins $P$ for which
+every $S\subseteq P$ satisfies the threshold test. Any violating set
+has an inside part $S\subseteq P$ and a nonempty outside part $H$.
+Fix $S$ with $j=|S|<2K$ and put $u=\alpha_{j+1}$. List all nonempty
+sets $H$ outside $P$ for which $|S\cup H|\le2K$ and
+$\Pr(A_g\mid[S\cup H])\ge u$. This list includes the outside part
+of every violation with inside part $S$, since $\alpha_{|S\cup H|}\ge u$.
+
+Condition first on $[S]$. Now $A_g$ has probability at most
+$\alpha_j=u^3$, and prescribing any listed $H$ raises this probability
+to at least $u$. The outside pins are still
+independent. For large $a$ we have $u^3\le u/2$, so the preceding
+bound with $d=2K$ shows that some listed $H$ is present with
+probability $O_K(u^3/u^2)=O_K(u)$.
+Now condition on all of $[P]$. The probability of $A_g$ may change,
+but the event just bounded uses only pins outside $P$, so its probability
+stays the same. Sum over $S\subseteq P$ with $|S|<2K$ and add
+$\Pr(A_g\mid[P])\le\alpha_{2K}$. This screen fails with conditional
+probability $O_K(\alpha_{2K})$.
+
+Apply this argument to $P=\widehat B$ (at most $2K$ pins). In an
+outcome where $B$ passes, its pins were present at every screen, with
+the rank cutoff then in force. Hence all their subsets met that
+round's threshold tests. These inequalities depend only on the law.
+An earlier screen asks only whether ranks meet its own cutoff or a
+larger one. For a prescribed key, meeting today's cutoff answers yes
+to every such question, just as meeting the earlier cutoff does.
+The prescribed permissions are the same, and the other draws retain
+their original law. Thus we may sum the earlier failure probabilities
+even though we have prescribed today's pins. There are at most $Kh$
+screens, and the sum is less than $1/2$ for large $a$, since in every
+round $\alpha_{2K}\le(a^2q^{-1/3})^{1/3^{2K}}=o(a^{-2})$. This
+proves the claim.
+
+\emph{The list of cuts.}
+Fix a starting vertex $v$ and a base budget $f\in\{b,b_+\}$.
+Write $e_j=f+js$ for $0\le j\le K$. List the sets $B$ of at most
+$K$ keys that can pass with positive probability and cover the west
+test from $v$ at budget $e_{|B|}$. The inclusion-minimal sets on this
+list are the \emph{cuts}. Their family $\mathcal L_f(v)$ is fixed before
+the draws. A cut has weight $\omega(B)=r(\widehat B)$. The preceding
+bound and the fact that passing requires all its pins give
+\[
+ \tfrac12\omega(B)\le \Pr(B\text{ passes})\le\omega(B).
+\]
+Write $w(\mathcal F)=\sum_{B\in\mathcal F}\omega(B)$.
+
+\emph{One search for the passing cuts.}
+We adapt the search of~\cite[Lemma~8.3]{OAI}. Reveal the permissions
+and all rank comparisons down to $p$, leaving the comparisons with
+$p\zeta$ for later. This fixes the old open keys and the screened keys.
+Build a tree whose root is $\varnothing$ and whose nodes $S$ are sets
+of screened keys outside the ignored site, if any.
+
+Stop if $S$ covers at budget $e_{|S|}$ or if $|S|=K$. Otherwise
+let $Z$ be the sites of $S$ and take a path of budget $e_{|S|}$
+missing $S$. Call the screened keys outside the ignored site
+\emph{eligible}. Follow the path to its first eligible charge $g$
+outside $Z$. Redirect to $g$ and take
+its screened escape (Figure~\ref{fig:journal-cut-offers}). On the
+resulting path every eligible charge is either on the prefix in the
+sites of $S$, or in $g$'s site starting with $g$ itself. Indeed, the
+escape misses all old open keys outside $g$'s site. If there is no
+such $g$, follow the original path to its end. Offer each eligible key
+charged along the resulting path. For each offer, form a child by
+adding that key to $S$.
+Use a fixed choice whenever several paths or escapes are available.
+
+Every child adds a new key, since the prefix misses $S$ and $g$'s site
+is new. There are at most $|S|(e_{|S|}+3)$ prefix charges in the
+sites of $S$, one charge to $g$, and at most $b+3$ charges in its
+site on the escape. The tree therefore has at most $M=O_C(1)$ nodes.
+At each nonterminal node $S$, any set of eligible keys covering at
+$e_{|S|+1}$ contains an offered key. Indeed, the path just constructed
+fits this budget, and every eligible key charged along it was offered.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ route/.style={->,line width=.7pt}, offer/.style={circle,fill=black,inner sep=1.65pt}]
+ \coordinate (v) at (0,1.1);
+ \coordinate (c) at (4.9,1.1);
+ \coordinate (g) at (6.35,0);
+ \draw[route] (v)--(c);
+ \node[below] at (v) {$v$};
+ \foreach \x in {1.15,2.4,3.2} \node[offer] at (\x,1.1) {};
+ \node[above] at (2.1,1.15) {eligible charges in $Z$};
+ \draw[->,densely dotted] (c)--(10,1.1)
+   node[midway,above] {original path};
+ \draw[->,densely dashed] (c) to[out=-55,in=178] (g);
+ \node[draw,circle,fill=white,inner sep=1.85pt] at (c) {};
+ \node[below left,align=right] at (c) {first eligible charge\\outside $Z$};
+ \draw[route] (g)--(11,0);
+ \node[offer] at (g) {};
+ \node[below] at (g) {$g$};
+ \foreach \x in {7.3,8.55,9.8} \node[offer] at (\x,0) {};
+ \node[below] at (8.8,-.03) {offers in $g$'s site};
+\end{tikzpicture}
+\caption{At the circled move, redirect to the charged key $g$ and take
+its escape. Before this move, every eligible charge is in $Z$. On the
+escape, every old open key charged is in the site of $g$. Each solid
+dot represents an offer, including $g$ itself.}
+\label{fig:journal-cut-offers}
+\end{figure}
+
+Two consequences follow. First, every passing cut $B$ outside the
+ignored site appears in the tree. As long as $S\subsetneq B$,
+minimality prevents stopping and $B$ covers at $e_{|S|+1}$, so some
+child adds a key of $B$. Thus at most $M$ cuts pass in any
+outcome when no site is ignored. For a subfamily $\mathcal F$ and
+any pins $T$ contained in every $\widehat B$, $B\in\mathcal F$, let
+$N_{\mathcal F}$ count its passing cuts. Passing already implies
+$[T]$. Summing the joint screening lower bound and using
+$N_{\mathcal F}\le M$ gives
+\begin{equation}\label{eq:journal-passing-count}
+ \frac{w(\mathcal F)}{2r(T)}
+ \ \le\ \mathbb E(N_{\mathcal F}\mid[T])
+ \ \le\ M\Pr(N_{\mathcal F}>0\mid[T]).
+\end{equation}
+Take $T=\varnothing$ and $\mathcal F=\mathcal L_f(v)$. A passing cut
+forces old coverage at budget $b$, of probability at most $U$.
+Hence $w(\mathcal L_f(v))\le 2MU\le aU$ for large $a$.
+
+Second, reveal the comparisons with the tighter cutoff $p\zeta$. Retain
+the screened keys satisfying $V_g\le p\zeta$. These \emph{thinned}
+keys are the new open keys. Conditional on the first reveal, each
+screened key in the tree survives independently with probability $\zeta$.
+If the thinned keys cover at $e_K$, follow
+children that add thinned keys. Either a node covers at its own
+budget, and contains a minimal cut of thinned keys, or a depth-$K$
+node survives in full. The latter has conditional probability at most
+$M\zeta^K$ by a union bound. Thinned coverage also requires old
+coverage at $b$, which was determined before revealing the tighter
+cutoff. Thus the chance of coverage at $e_K$ without obtaining a cut
+is $O_C(U\zeta^K)=o(t_i)$, since $U\zeta^K/t_i=a^{1-1/h-4}$. This
+also holds with one site fixed and ignored. Old coverage by the
+unignored keys still costs at most $U$, and every key tested for
+thinning lies outside the fixed site.
+
+\emph{Cuts extending prescribed pins.}
+For nonempty $T$ let $\mathcal F$ consist of the cuts with
+$\widehat B\supsetneq T$. We claim that
+\begin{equation}\label{eq:journal-extensions}
+                          w(\mathcal F)\le r(T)/a^2 .
+\end{equation}
+Suppose $\mathcal F$ is nonempty. Let $S$ be the keys whose ranks are
+prescribed in $T$. Every $B\in\mathcal F$ contains $S$. If $S$ covers
+at $e_{|S|}$, minimality forces $B=S$. Some permission pin of $B$
+is missing from $T$, so $w(\mathcal F)\le t_0r(T)\le r(T)/a^2$.
+
+Otherwise choose a path of budget $e_{|S|}$ missing $S$. Every
+$B\in\mathcal F$ has at least $|S|+1$ keys, hence covers at
+$e_{|S|+1}$. This time we use the list fixed before the draws.
+Let $Z$ be the sites named by the pins in $T$, including sites of rank
+pins. Stop at the first charge outside $Z$ to a key $g$ in any cut of
+$\mathcal F$, or at the end if there is none. Thus the path and $g$
+are fixed before we ask for the probability of $A_g$ given $[T]$.
+
+If $g$ exists and $A_g$ fails, redirect to $g$ and append its escape.
+A passing cut must hit the prefix in $Z$ or be charged in the site of
+$g$. If $g$ does not exist, the prefix alone must hit the cut. Thus,
+given $[T]$, a passing cut in $\mathcal F$ requires one of three events.
+\begin{itemize}
+\item A rank pin succeeds for a key of $\bigcup\mathcal F$ charged
+in $Z$ on the prefix.
+The prefix misses $S$, so each such pin is unprescribed. There are
+at most $2K(e_{|S|}+3)$ such charges because $|Z|\le |T|<2K$.
+Together they cost $O_C(p)$.
+\item The site of $g$ has permission. This site lies outside $Z$,
+so its permission is unprescribed and costs $t_0$.
+\item $A_g$ occurs. The fixed key $g$ belongs to some $B\in\mathcal F$.
+In an outcome where $B$ passes, $[T]$ holds and
+the screen at $g$ tests $T$. Thus $\Pr(A_g\mid[T])\le\alpha_{|T|}$.
+\end{itemize}
+The conditional probability that some extension passes is consequently
+$O_C(p+t_0+\alpha_{|T|})=o(a^{-2})$. Applying the same counting
+inequality~\eqref{eq:journal-passing-count} now gives~\eqref{eq:journal-extensions}.
+
+\emph{The saving for a proper subset.}
+Assign to each cut $B$ in a subfamily a subset $D_B\subseteq B$.
+Suppose an event $E$ of probability $\mu=o(1)$ occurs whenever
+$D_B$ passes. Since $D_B$ passes whenever $B$ does, it can pass with
+positive probability. Thus $\Pr(E\mid[\widehat D_B])\ge1/2$. Apply
+\eqref{eq:journal-pins} with $u=1/2$, placing the weight of each cut
+on $\widehat D_B$. For nonempty $T$, a cut contributes to the sum
+for $T$ only if $T\subseteq\widehat D_B\subseteq\widehat B$.
+By~\eqref{eq:journal-extensions}, the terms with $T\subsetneq\widehat B$
+weigh at most $r(T)/a^2$ altogether. Equality $T=\widehat B$ adds
+at most $r(T)$, since the rank pins determine $B$. We may therefore
+take $c=1+a^{-2}$ and obtain total weight $O_K(\mu)$.
+If every $D_B$ is proper, $\widehat D_B$ lacks at least one rank pin
+of $B$, so the equality case disappears. Now $c=a^{-2}$ gives the
+bound $O_K(\mu/a^2)$ used in the next subsection.
+
+\subsection{A cut met by both spines}
+Fix an east key $v$. Say that a spine \emph{hits} a cut if one of its
+moves charges a key of the cut. The west spine from $v$ is a west test
+path, so it hits every cut in $\mathcal L_f(v)$. In the next subsection
+we first follow the east spine. A cut missed along this initial segment
+still covers the west test from its endpoint, since the segment is
+free. The estimate we need for the remaining cuts, adapted
+from~\cite[Lemma~9.1]{OAI}, is
+\begin{equation}\label{eq:journal-spine-weight}
+ w\bigl(\{B\in\mathcal L_f(v):\text{the east spine from $v$ hits $B$}\}\bigr)
+       =o(t_i),\qquad f\in\{b,b_+\}.
+\end{equation}
+
+\emph{Restricting a cut to one child.}
+For each cut $B$ counted in~\eqref{eq:journal-spine-weight}, choose a
+westernmost west-shore key $g_B$ of $B$, breaking ties arbitrarily.
+Its child block $I_B$ contains $v$ or lies to its west, since the
+west spine hits $B$. Write $B\cap I$ for the keys of $B$ in a child $I$.
+
+Suppose $B$ covers the merged west test at budget $b$ from a key $u$
+in $I=I_B$. Then $B\cap I$ covers the child west test at budget
+$\beta_{i-1}$ from $u$. Indeed, a child path missing $B\cap I$ misses
+$B$, since all its charges occur in $I$. Even counting its initial
+spine it uses at most $\beta_{i-1}+3=b$ moves per site. If it ends
+at a leaf it already contradicts coverage. On a west exit continue
+straight west to a leaf or the first west exit from the merged block. This uses at
+most three moves per new site and charges only west-shore keys west of
+$I$, where $B$ has none. Again we have a merged test path missing $B$.
+
+For fixed $I$ and $u$, screening $B\cap I$ thus forces old coverage
+in $I$ from $u$, an event of probability at most $t_{i-1}$. By the
+subset estimate of Appendix~\ref{sec:journal-screening}, these cuts have total weight
+$O_C(t_{i-1})$. Taking $u=v$ accounts for every cut with $v\in I_B$.
+For a strictly western $I$ the east-spine hit lies outside $I$. Hence
+$B\cap I$ is proper, and the bound improves to $O_C(t_{i-1}/a^2)$.
+
+\emph{Comparing two cuts with one path.}
+The child estimate holds at a fixed key $u$, but a child can contain
+many keys. Pairing cuts lets one cut supply the key at which to
+estimate the other.
+Fix a strictly western child $I$ and a size $j$. Let $m$ be the total
+weight of the cuts in~\eqref{eq:journal-spine-weight} with $I_B=I$
+and $|B|=j$. Their ordered pairs have weight $m^2$, each pair $(B,D)$
+contributing $\omega(B)\omega(D)$. If $D$ meets $B$, it contains one
+of the at most $K$ keys of $B$. Cuts containing a given key require
+its rank pin and have total weight at most $(1+a^{-2})p$
+by~\eqref{eq:journal-extensions}. Thus for fixed $B$ these $D$ have
+weight $O_C(p)$, and intersecting pairs contribute $O_C(mp)$.
+
+For each cut $B$ fix a budget-$e_{j-1}$ path missing
+$B\setminus\{g_B\}$. Such a path exists by minimality, since this
+proper subset can pass whenever $B$ does. The path must charge $g_B$,
+since $B$ covers at $e_j$. Stop at its first such charge. This is
+$B$'s witness prefix, and all its preceding moves miss $B$.
+
+Acyclicity lets us order the vertices so that every move goes forward,
+independently of the random ranks $V_g$. For a disjoint pair, name the
+cuts so that the earliest key $z$ of $B\cup D$ belongs to $B$.
+We need only follow the witness prefix already fixed for $B$.
+Redirecting a move costs nothing extra, and $e_j-e_{j-1}=b+3$
+pays for a budget-$b$ continuation, including its initial spine. The combined
+path has budget $e_j$, at which both cuts cover because they have the same size.
+Figure~\ref{fig:gate-pair} shows the two choices.
+
+\begin{itemize}
+\item If the prefix misses $D$, redirect its last move to $g_B$.
+A continuation missing $D$ would give a path from $v$ missing $D$
+at budget $e_j$. For fixed $B$, the child estimate at $u=g_B$ therefore
+bounds the weight of these $D$ by $O_C(t_{i-1}/a^2)$.
+\item If the prefix hits $D$, let $y\in D$ be its first such charge.
+This precedes the charge to $g_B$, since the cuts are disjoint.
+Redirect to $y$. The path so far misses $B$, so every budget-$b$ test
+path from $y$ must hit $B$. It cannot charge $z$, since redirecting
+there would reach the earlier key $z$ from $y$.
+Thus $B\setminus\{z\}$ covers the merged test from $y$ at budget $b$.
+For fixed $D$ and $y\in D$, screening this proper subset forces old
+coverage from $y$, of probability at most $U$. The subset estimate
+bounds the weight of these $B$ by $O_C(U/a^2)$, and $D$ gives at most
+$K$ choices of $y$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ charge/.style={circle,draw,fill=white,inner sep=1.7pt},
+ route/.style={->,line width=.7pt}, redirect/.style={->,densely dashed}]
+ \foreach \yy/\case in {.8/Miss,-.65/Hit}{
+   \node[anchor=east] at (-.36,\yy) {\itshape\case};
+   \fill (0,\yy) circle[radius=1.5pt];
+   \node[below] at (0,\yy) {$v$};}
+ \node[charge] (last) at (4.25,.8) {};
+ \draw[route] (0,.8)--(last);
+ \draw[redirect] (last)--(5.24,1.19) node[right] {$g_B\in I$};
+ \node[above] at (2.02,.8) {prefix misses $D$};
+ \node[anchor=west] at (7.30,.96) {Child tests from $g_B$ hit $D\cap I$.};
+ \node[charge] (hit) at (2.22,-.65) {};
+ \node[charge,draw=black!45] (unused) at (4.25,-.65) {};
+ \draw[route] (0,-.65)--(hit);
+ \draw[densely dotted,black!60] (hit)--(unused);
+ \draw[redirect] (hit)--(3.24,-1.07) node[right] {$y\in D$};
+ \node[above] at (2.22,-.65) {first charge to $D$};
+ \node[anchor=west] at (7.30,-.76) {Tests from $y$ hit $B\setminus\{z\}$.};
+\end{tikzpicture}
+\caption{Both rows show the witness prefix of $B$ up to its first
+charge to $g_B$. If it misses $D$, redirect at that last move and fix
+$B$ when summing over $D$. If it hits $D$, redirect at the earlier
+charge to $y$, leaving the dotted remainder unused. Since $z$ precedes
+$y$ in the vertex order, a continuation from $y$ cannot charge $z$.
+Here we fix $D$ and $y$ when summing over $B$.}
+\label{fig:gate-pair}
+\end{figure}
+
+Sum the miss bound with weights $\omega(B)$ and the hit bound with
+weights $\omega(D)$. Both orders of a disjoint pair have the same
+weight. Since $t_{i-1}\le U$, we get $m^2=O_C(m(p+U/a^2))$.
+For $m>0$ divide by $m$. Adding the child of $v$ and at most $aK$
+western groups gives
+\[
+ O_C\bigl(t_{i-1}+ap+U/a\bigr)=o(t_i),
+\]
+since $U/a=t_{i-1}=a^{-1/h}t_i$ and $ap=o(t_i)$. This proves~\eqref{eq:journal-spine-weight}.
+
+\emph{After thinning.}
+Except on an event of probability $o(t_i)$, thinned coverage at
+$f+Ks$ yields a cut of thinned keys by Appendix~\ref{sec:journal-screening}.
+Each cut needs all its pins, so at $f=b_+$ the coverage probability
+is at most $w(\mathcal L_{b_+}(v))+o(t_i)$. At $f=b$ we obtain
+\begin{equation}\label{eq:journal-both}
+ \Pr\left(\begin{gathered}
+ \text{thinned keys cover the west test at budget }b_+\\[-2pt]
+ \text{and the east spine charges a thinned key}
+ \end{gathered}\right)=o(t_i).
+\end{equation}
+By~\eqref{eq:journal-spine-weight}, extracting any cut hit by the east
+spine has probability $o(t_i)$. Suppose the spine misses an extracted
+cut $B$ but charges a thinned key $g$. Follow it to $g$ and take the
+budget-$b$ escape supplied by screening. The free initial spine misses
+$B$, so the escape must hit $B$. Outside $g$'s site the escape misses
+every old open key, including every member of $B$ there. Thus $g$ is
+in one of the at most $K$ sites of $B$, with only one possible spine
+hit per site. Even with the shared site permission, $g\notin B$ gives
+a rank pin independent of the pins of $B$. Its contribution is at most
+$Kp\,w(\mathcal L_b(v))\le KpaU=o(t_i)$.
+Both coverage estimates hold with one site fixed and ignored. The
+extracted cut and the extra thinned hit then use only pins outside
+that site, whose probabilities are unchanged by the conditioning.
+
+\subsection{Choosing the new direction}
+Let $x(u)$ be the last east key in the block on $u$'s east spine, including
+$u$ itself when it is an east key. Leave $x(u)$ undefined if there is
+no east key on that spine. Call an east key $v$ \emph{heavy} when
+$w(\mathcal L_{b_+}(v))\ge t_i/4$, and \emph{light} otherwise.
+At a heavy $v$ discard cuts met by its east spine. Each remaining cut
+covers the budget-$b$ west test from $x(v)$, since a missed path
+there could be prefixed by the free east spine from $v$. Keep in
+each such cut just those members some budget-$b$ test path from $x(v)$ can charge.
+This subset still meets every such path. If it is proper, the corresponding
+cuts together weigh $O_C(U/a^2)$ by the assignment estimate, applied
+to old coverage from $x(v)$. The
+total discarded weight is $o(t_i)$, so a cut $D_v$ remains whose
+every key is chargeable from $x(v)$. To break ties, order the move slots once. For each $g$ in a
+candidate cut take the prefixes of budget-$b$ paths from $x(v)$ through
+a charge to $g$. Redirect each at that charge and record the
+lexicographically first resulting slot word. Sort the words for each
+cut and choose the first resulting list in lexicographic order. A word
+from a fixed vertex has a unique endpoint, so these lists distinguish
+the cuts and use only the bounded neighborhood already inspected.
+
+All the preceding weights have been computed with earlier coins and
+bits fixed, using the law of the ranks and permissions. Thus $D_v$ and the classification as heavy or light are independent of
+the realized ranks and permissions. The round's common coin now chooses west or east. For west retain a live
+interior if its east key is light. For east retain it if its east key
+$v$ is heavy, the bit at $x(v)$ is one, and the bits at all defined
+$x(g)$ for $g\in D_v$ are zero. Each such $g$ is reachable from
+$x(v)$ by a nonempty redirection. Acyclicity therefore separates the
+terminal required to have bit one from all those required to have
+bit zero. For a heavy key, one coin and at most $K+1$ independent
+bits must take prescribed values. For a light key only the coin is
+prescribed. Thus any live interior with an east key survives the round with conditional
+probability at least $2^{-(K+2)}$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth,
+ dot/.style={circle,fill=black,inner sep=1.55pt},
+ route/.style={->,line width=.9pt,shorten >=2.5pt,shorten <=2.5pt},
+ opt/.style={->,densely dashed,shorten >=2.5pt,shorten <=2.5pt}]
+ \node[dot,label=above:{$v$}] (v) at (4,1.35) {};
+ \node[dot,label=above:{$x(v)$}] (xv) at (9,1.35) {};
+ \node[dot,label=below:{$g\in D_v$}] (g) at (1,0) {};
+ \node[dot,label=below:{$x(g)$}] (xg) at (8,0) {};
+ \draw[opt] (v)-- node[midway,above] {east spine} (xv);
+ \draw[route] (v) to[out=192,in=68] node[midway,above left] {west test path} (g);
+ \draw[route] (g)-- node[midway,above] {east spine after redirection} (xg);
+ \node[anchor=west] at (9.12,1.35) {bit $1$};
+ \node[anchor=west] at (8.12,0) {bit $0$};
+\end{tikzpicture}
+\caption{The east case at a heavy key $v$. If its dashed east spine
+charges a thinned key, use a west test path missing the thinned keys.
+It still charges a member $g$ of the old cut $D_v$. After redirecting
+to $g$, follow the lower east spine. Any charge on this new suffix
+would need a live witness requiring bit one at $x(g)$, where bit zero
+was prescribed.}\label{fig:journal-gate-switch}
+\end{figure}
+
+With the new live interiors and flags, follow the spine in the chosen
+direction up to its first charge. If it reaches a leaf or exits the
+block first, it has already supplied a path with no charges. In the
+west case jump to a live entry of the charged list (omit a self jump),
+then take its basic move to its light east key $v$. In the east case
+the first charged key $v$ is shared with a live entry, hence is heavy
+and meets its terminal-bit requirements. Either prefix uses at most
+five moves per site and risks at most two key pins. Its choices precede
+the rank draws, so that risk costs at most $2p$.
+
+At a light $v$ take a west test path of budget $b_++Ks$ missing the thinned
+keys. It exists except with probability $t_i/4+o(t_i)$. At a heavy $v$
+continue on the east spine if it misses them. Otherwise
+\eqref{eq:journal-both} supplies a west test path of budget $b_+$
+missing the thinned keys except with probability $o(t_i)$. Figure~\ref{fig:journal-gate-switch}
+shows how to finish in the east direction. Under the old flags the
+missed west path charges $D_v$, which covers even to
+$b_++|D_v|s$. Redirect at such a charge to $g$ and follow its east
+spine. Any east key charged on this suffix has the same last east key
+$x(g)$ as $g$ itself. A live witness to that charge must have passed
+the heavy-key test, which requires bit one at $x(g)$. Our choice of
+$D_v$ has prescribed bit zero there. If $x(g)$ is undefined the
+suffix has no east charge. All earlier missed paths remain valid under
+the new flags because moves stay fixed and charges only disappear.
+
+The middle path uses at most $b_++Ks+3$ moves per site including
+its free spine, and the final spine uses at most three. Thus
+$\beta_i=b_++Ks+13$ suffices, and coverage costs at most
+$2p+t_i/4+o(t_i)\le t_i$, as required. At the final merger keep an old
+open key only when a budget-$(\beta_{h-1}+3)$ test path from it misses old
+open keys outside its site. The fresh-child bound shows that this last
+test fails with probability at most $U=at_{h-1}=o(1)$ even with that
+site fixed. In the full block every escape ends at a leaf.
+
+An interior with two shore keys survives the structural choices with probability at least
+$\sigma=2^{-h(K+2)}$. For fixed structural choices, the two shore
+keys and the common permission of that interior have all their pins
+in one site. The ignored-site bound gives $\Pr(A_g\mid[S])\le U=\alpha_0
+\le\alpha_{|S|}$ for either key and every subset $S$ of these pins,
+at every applicable round. The pins have joint
+probability at least $q^{-4}t_0$ since each key cutoff is
+$q^{-1}\zeta^{h-1}\ge q^{-2}$. Given the pins, joint screening and
+the two final tests pass with probability at least $1/2-2U\ge1/4$.
+The resulting escape uses at most $\beta_{h-1}+6$ moves per site.
+Finally each budget-$e$ test path has at most $(e+3)\ell$ moves. Each
+cut member can be reached by redirecting a witnessing path at its charge,
+and each screen reads earlier
+rounds in a bounded neighborhood. The finite number of rounds gives
+the stated inspection radius.\hfill$\square$
+
+\subsection{One finite experiment for all site widths}
+A term is finite, but the widths and the collection of possible terms
+are unbounded. Drawing bits independently for the individual keys of
+every term would give no fixed finite experiment. Instead we will
+describe each key by one of finitely many names and use one draw per
+name, as in~\cite[Lemmas~10.1 and~10.2]{OAI}. Here residues of
+repeated move words certify that the graph formed from equal names
+has no directed cycle at a good depth. Two distinct keys might receive the same name. We shall see
+that at a typical depth the names visible from a fixed root give a
+genuine finite graph on which Lemma~\ref{lem:journal-gates} applies.
+
+Give each micro leaf temporary blank leaves on its two shores. From
+each micro term, compress the straight leg to the first blank in each
+direction into a basic move to that direction key. A nonleaf blank
+retains its two usual moves, one inward and one outward. A long
+compressed leg can pass through many micro terms. To detect a mark on
+the leg it suffices to remember a bounded list of potential live
+witnesses that share its key.
+
+Keys in different terms will share their draws when they have the same
+finite description, called their \emph{name}. Its depth $j$ is drawn
+uniformly from a fixed finite interval $\mathcal J$. We specify the
+descriptions and the interval below. For now the structural draws are
+$j$, the common direction coins and an independent bit for each possible
+key name in each round. Let $E_v$ be the event that the micro term $v$
+stays live in all rounds. Along each leg, scan the micro terms from
+the shore inward. Given the set $\Lambda$ already retained, add the
+next term $v$ precisely when
+\[
+          \Pr\Bigl(E_v\setminus\bigcup_{w\in\Lambda}E_w\Bigr)
+                               >\epsilon,\qquad \epsilon=\sigma/8 .
+\]
+Use the list after this decision as $v$'s list in the given direction.
+Each addition increases the probability of the union by more than
+$\epsilon$, so the list has at most $1/\epsilon$ entries. The joint event that $v$ survives and its
+list has no survivor has probability at most $\epsilon$. A longer leg through $v$ inherits
+all its entries, as illustrated in Figure~\ref{fig:journal-witness-leg}.
+
+These lists prescribe fixed jump destinations. Their construction uses
+the \emph{law} of the depth and bits, before any draws are made.
+To see the order of construction, assume the lists and descriptions
+have been formed at every strict descendant of $v$. The retention rule
+for $v$ consults its direction keys and the data reachable from
+them. Each genuine vertex so consulted is a strict descendant of $v$,
+and a temporary shore is already a leaf. Thus the finite
+experiment already determines the event $E_v$ for this calculation,
+even though $v$ has no name yet. Apply the displayed test to each
+direction list inherited from below, then compute the slots and
+descriptions at $v$. This induction runs upward from the leaves.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.47cm,y=.76cm,font=\small,>=Stealth]
+ \fill[black!9] (3.78,-1.72) rectangle (4.22,1.18);
+ \foreach \x in {0,1,2,3,4}{\draw[black!22] (\x,-1.72)--(\x,1.18);}
+ \draw[->,line width=.95pt] (0,.97)--(4,-1.32);
+ \foreach \x/\y in {0/.97,1/.3975,2/-.175,3/-.7475}
+   {\fill (\x,\y) circle[radius=1.55pt];}
+ \node[draw,fill=white,inner sep=1.65pt] at (4,-1.32) {};
+ \node[above right] at (0,.97) {$u$};
+ \node[below left] at (1,.3975) {$v$};
+ \draw[fill=white,line width=.7pt] (3,-.7475) circle[radius=3.2pt];
+ \fill (3,-.7475) circle[radius=1.55pt];
+ \node[below left,inner sep=3pt] at (3,-.7475) {live witness $w$};
+ \node[right] at (4.12,-1.32) {$g$};
+ \draw[->,densely dashed] (.10,1.05) to[out=8,in=80] (3.98,-1.15);
+ \node[above] at (2.25,1.45) {compressed east move};
+ \node[below] at (4,-1.72) {shore};
+\end{tikzpicture}
+\caption{Suppose $v$'s east list contains a live witness $w$. The
+longer leg starting at $u$ inherits $w$, so the compressed east move
+from $u$ charges $g$, the common east key of $u,v,w$. The marking
+rule below will require $g$ to be open whenever $v$ is marked.}
+\label{fig:journal-witness-leg}
+\end{figure}
+
+\emph{Names and the choice of depth.}
+Use the move slots fixed above, marking absent entries and entries equal
+to the vertex itself. Unfold the entire forward neighborhoods, out to
+the radius needed by the two shore tests at a fixed root. Include one
+further basic step at both ends of every inspected jump to see their
+keys in its direction. Use all available slots out to this radius
+before any draws. This records an occurrence for each move sequence,
+even if two sequences reach the same vertex. The
+inspection radius and the uniform list bound give at most $n_*$
+occurrences, independently of the widths and of $\mathcal J$.
+Take $\mathcal J=\{1,\ldots,4n_*\}$.
+
+We want to identify vertices with the same local description. This can
+create a cycle even in a tree, so we include information excluding short
+cycles. For each nonempty word $w$ of at most $n_*$ slots, follow its
+slots cyclically until a slot is absent or is a self entry. Record the
+number of moves modulo $n_*+1$ as $\rho_w(v)$ at the starting vertex
+$v$. Each move goes to a strict descendant or terminates at a
+temporary shore, so this run ends. If the first slot leads to $u$, then
+\[
+             \rho_w(v)=1+\rho_{\operatorname{rot}(w)}(u)
+             \pmod{n_*+1},
+\]
+where the rotation puts the first slot last. On a cycle spelling $w$
+these equations would give $\rho_w=\lvert w\rvert+\rho_w$ at the
+starting vertex, modulo $n_*+1$. Thus any identification that preserves
+these labels and the indicated moves excludes cycles of length at most
+$n_*$.
+
+The \emph{$j$-name} of a term records its tree of available slots to
+depth $j$. It records sites, vertex types (including the shore of each
+key), all the residues $\rho_w$, and the status of each slot
+(absent, self or leading onward), even at depth zero. Only the last
+kind is followed. The number of slots, words, residues and depths is
+bounded. Reserve one table entry per possible name and two further entries
+per name for auxiliary shore leaves. Give every entry an independent
+rank and independent bits for the rounds. This finite table and its
+law are fixed before computing the witness lists, since $n_*$ uses only
+the inspection radius and the bound $1/\epsilon$ on the list lengths.
+
+After forming a term's slots, compute its residues and name. To read
+a preceding round's decision, look for a graph on the fixed table
+that reproduces the observed named slots throughout the required
+radius. Unused entries may be left isolated. Only interiors with two
+shore keys enter the two-key estimate. If a matching graph exists,
+read the decision there. All such graphs agree on it by the locality
+in Lemma~\ref{lem:journal-gates}. If none exists, give the decision
+the value false. This specifies the rule at every depth.
+
+For the fixed root, partition its at most $n_*$ inspected occurrences by
+equality of $j$-names. Increasing the depth can only split classes.
+At most $n_*-1$ increases are strict, so at least three quarters of
+the depths $j\in\mathcal J$ are \emph{good} in the following sense.
+Equal $j$-names among these
+occurrences already have equal $(j+1)$-names. The good depths are
+defined for this root and may differ for other roots.
+At a good depth the
+target of every exposed slot therefore has the same $j$-name for
+every representative that exposes it. Identify occurrences with
+equal names. This produces at most $n_*$ vertices, and our residues
+exclude every simple cycle. Figure~\ref{fig:journal-name-path} shows
+what this identification does to a path.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small,
+  move/.style={->,line width=.7pt,shorten <=2pt,shorten >=2pt},
+  tag/.style={draw,rounded corners=1pt,fill=white,inner xsep=4.5pt,inner ysep=2pt}]
+ \foreach \x in {0,2.7,5.4}
+   {\fill[black!7,rounded corners=2pt] (\x-.31,-.32) rectangle (\x+.31,1.74);}
+ \node (p) at (0,1.48) {$p$};      \node (u) at (2.7,1.48) {$u$};
+ \node (w) at (5.4,1.48) {$w$};
+ \node (pp) at (0,.80) {$p'$};    \node (uu) at (2.7,.80) {$u'$};
+ \node (ww) at (5.4,.80) {$w'$};
+ \node[tag] (a) at (0,0) {$A$};   \node[tag] (b) at (2.7,0) {$B$};
+ \node[tag] (c) at (5.4,0) {$C$};
+ \node[anchor=east] at (-.61,1.14) {inspected occurrences};
+ \node[anchor=east] at (-.61,0) {shared $j$-names};
+ \foreach \start/\middle/\finish in {p/u/w,pp/uu/ww,a/b/c}{
+   \draw[move] (\start)--node[above,inner sep=1pt] {$s$}(\middle);
+   \draw[move] (\middle)--node[above,inner sep=1pt] {$t$}(\finish);
+ }
+\end{tikzpicture}
+\caption{At a good depth, reading slot $s$ from either occurrence named
+$A$ gives a target named $B$. Reading $t$ then gives $C$. Thus the path
+of names in the bottom row lifts from either displayed starting occurrence.}
+\label{fig:journal-name-path}
+\end{figure}
+
+At such a depth, vertices with the same name can use the same random
+bits. The tests see them as one vertex of a finite graph.
+To complete this graph, terminate boundary blanks with unexposed moves
+and give boundary micros fresh leaves for missing shore keys. Drop
+unexposed jumps and any jump whose endpoints fail to share the
+required key. For a tested jump both endpoints' basic moves in its
+direction were exposed. They lead to the same actual key and hence
+the same name, so every tested jump remains.
+
+The completed graph matches the slots needed for the decisions
+preceding the final test. Start a tested slot word at its original occurrence. At each step the
+current occurrence exposes all slots the test can use, since the
+whole forward neighborhood was unfolded. Equality of $(j+1)$-names
+for representatives with the same $j$-name gives the same slot and
+the same target $j$-name. Induction on the word lifts every tested
+path in the finite graph to an actual path with the same sequence
+of names. No tested word needs a move added at the boundary. Thus
+the matching-graph rule gives the completed graph's answers at every
+earlier decision read by the test. The completed graph depends only
+on the term and the good depth. Its added leaves use their reserved
+table entries. Conditional on this depth,
+Lemma~\ref{lem:journal-gates} gives survival probability
+at least $\sigma$ for the root. Good depths have probability at least
+$3/4$. Subtracting the two unconditional losses of at most $\epsilon$
+from its witness lists, we get probability at least
+$3\sigma/4-2\epsilon=\sigma/2$ for a good depth with both directions flagged.
+
+Use the table ranks and draw one permission per site. At every depth
+perform the \emph{final} escape test on the actual descendant graph.
+For this test declare a key open in the preceding round if its named
+rule says that it was open. A key passes the final test if it was open
+and has a test path missing these old open keys outside its site.
+Mark a micro term if both directions are flagged and both direction
+keys pass the final test. The finite table, with its ranks recorded by
+cutoff intervals, now provides one finite probability space for all widths.
+
+On a good depth, a passing final test on the completed graph gives a
+passing test on the term. Lift its escaping path one slot at a time.
+The sites, flags and preceding openings agree along the lifted path,
+so it still misses every old open key outside its starting site.
+Given the structural draws, both keys of the completed graph pass with probability
+at least $q^{-4}t_0/4$. The flags depend only on the structural draws.
+Combining this conditional estimate with the probability
+$\sigma/2$ of a good depth and both flags gives mark probability at
+least $\sigma q^{-4}t_0/8\ge q^{-5}$ for large $a$.
+
+It remains to verify the escape for every outcome, including bad depths.
+A mark tested at the root of a subterm is still a mark when read in an
+ancestor's graph. Indeed, the vertices of the subterm keep their basic
+moves, witness lists and named decisions. Each path witnessing a final
+opening therefore witnesses the same opening in the larger graph.
+Starting at a blank, take its outward spine. Its first move leaves
+the site unless the blank is already a leaf, and the spine keeps this
+direction. Thus the first mark, if there is one, lies in a foreign
+site. Continue along the leg to the open key of this mark and take the
+escape certified there on the actual term. Expand a basic move from
+an interior along its whole straight leg, and a jump along that leg
+up to the listed interior. If the move starts at a mark or passes
+through one, its source inherits a live entry from the mark's list
+in that direction. It therefore charges their common key
+(Figure~\ref{fig:journal-witness-leg}). That key passed the final
+test at the mark, so it was open in the preceding round. The
+certified escape misses all such keys outside the first mark's site.
+A mark at the endpoint of a move is the start of the next move from
+that interior, even at a micro leaf in the tree with temporary shores.
+Truncate the expanded path at its first genuine leaf. The prefix
+before the escape is straight, and its join adds at most one turn.
+Each of the at most $(\beta_{h-1}+6)\ell$ moves on the escape
+expands to a straight segment, however many layers it traverses. Thus
+$M=(\beta_{h-1}+9)\ell$ suffices in Lemma~\ref{lem:marking}.
+\section{Simple rational polytopes of prescribed size}\label{app:sizes}
+
+For the main theorem we only counted facets from above. We now prescribe
+their number and the dimension separately, and we allow a walk to take
+shortcuts across faces. An \emph{$s$-move} joins two distinct vertices on a common
+face of dimension at most $s$. For $s=1$ it is an edge step. The
+\emph{facet excess} of a $d$-polytope with $n$ facets is $E=n-d$.
+A polytope is \emph{simple} if exactly $d$ facets contain each vertex,
+and \emph{rational} if its vertices have rational coordinates.
+
+\begin{theorem}\label{thm:sizes}
+For each $t>0$ there is a $\delta>0$ such that for all positive integers
+$d,E$ with $v=\min(d,E)$ sufficiently large, there is a simple rational $d$-polytope with exactly
+$d+E$ facets and a linear functional $x$ with range $[0,1]$ having the
+following property. Let $p,p'$ be vertices and set
+$\Delta=|x(p)-x(p')|$. If $\Delta\ge8\sqrt v/E$, every walk from $p$
+to $p'$ made of $\lfloor v^\delta\rfloor$-moves has at least
+$Ev^t\Delta$ steps.
+\end{theorem}
+
+OpenAI's prescribed-size theorem gives a lower bound for a pair of
+vertices at fixed dimension and facet excess~\cite[Theorem~1.2]{OAI}.
+Here folding the time coordinate gives the stated bound for every pair
+with the indicated objective gap. First we obtain a system in few coordinates that
+is costly even for $s$-moves. Next we fold its time interval many times
+to make the cost proportional to the distance between the endpoint
+times. Finally a perturbation gives simplicity, and a product supplies
+the remaining facets and dimensions.
+
+\subsection*{Allowing moves in a face}
+Join the two vertices of an $s$-move by their straight segment in its
+face. At each point of this segment a direction annihilating all tight
+rows permits a short displacement in both directions. Both displaced
+points lie in the face, since their midpoint does. Thus the kernel lies
+in the direction space of the face and has dimension at most $s$.
+Fixing time can only decrease the dimension, and dropping the sum cap
+adds at most one, as in Section~\ref{sec:induction}. The full coordinate
+set therefore certifies every point with allowance $J=s+1$. A walk of
+$l$ moves yields a qualifying path with at most $l$ affine pieces.
+
+Use this allowance throughout the construction and take $J+1$
+disjoint trees in the initial system. Every viable set then has more
+than $J$ coordinates, first by the tree count and thereafter by
+restriction to the physical input. At a mark in the initial system
+and at the chosen endpoints in Section~\ref{sec:polygon}, more than
+$J$ freely movable coordinates would contradict qualification, just
+as three contradicted the allowance of two. At a window the injection
+of the input kernel into the outer kernel gives the new bound $J$.
+Since the viable input set has more than $J$ coordinates, a supported
+input row must again be tight there.
+
+We need this argument uniformly for $s$ growing with the dimension.
+Replacing three initial trees by $J+1$ multiplies the initial coordinate
+count by $(J+1)/3$. The subsequent coordinate bounds are fixed-degree
+polynomials composed at most $kR$ times. The support of an individual
+initial row still lies on a single root path, however many trees there
+are. In the count of Section~\ref{sec:count}, the extra factor depending
+on $J$ therefore enters only through fixed powers of the coordinate
+counts. The common integer bound $U_J$ on the transverse coordinate
+count, the growth of the lists and the factors multiplying $P$ and $QF$
+can be chosen to satisfy
+\[
+ U_J\le C(J+1)^A P^{B/r}.
+\]
+Here $A$ and $B$ depend only on $k,R$. The constant $C$ may also depend on
+the chosen numerical states, but is independent of $J$ and $P$.
+
+Fix $k\ge1$ and any $\xi,\eta>0$. Choose an integer
+$R\ge\max\{k+2,(k+2)/\eta\}$. Since both exponents are now fixed, we can take
+$r$ large and then $\rho>0$ small so that
+\[
+  \theta=AR\rho+B(R+1)/r
+       <\min\{1/(k+1),R\xi\}.
+\]
+Fix the numerical states for this $r$ and let $Q=L^e$ grow.
+With $N=Q^R$ and $P=NQ$, the displayed bound gives
+$U_J=O(Q^\theta)$ uniformly for integers $J\le N^\rho$.
+Consequently $(U_J+1)(1+R U_J)^k=o(Q)$. In particular $U_J\le Q$
+for large $Q$, so the recursive lists fit in $NU_J\le P$. The row
+estimate of Section~\ref{sec:count}, including the three cap rows, gives
+\[
+ PQ^k(U_J+1)(1+R U_J)^k\le PQ^{k+1}
+       =N^{1+(k+2)/R}\le N^{1+\eta}.
+\]
+The other bound on $\theta$ gives $1+U_J\le N^\xi$, including the
+time coordinate. Each of the $N$ episodes costs $N^k$ breaks, so a
+qualifying crossing of the slab costs $N^{k+1}$. These estimates hold
+for every sufficiently large $N=L^{eR}$ and every $J=s+1\le N^\rho$
+at that scale. Thus $s$ may be chosen after $N$.
+
+\subsection*{Folding a crossing}
+Use the preceding system at the top signature $(0,1)$. Its full
+coordinate set serves all the roots. Take its $F$ transverse inequalities
+$A_i z\ge b_i+c_i u$ before imposing the sum cap and the two time
+bounds. Every crossing of $[0,1]$ qualifying with allowance $J$
+costs $D$ breaks.
+Each $d_i=\sum_j(A_i)_j$ is positive. Divide $[0,1]$ into $m$ equal
+cells and let $u(x)$ rise affinely from $0$ to $1$ on the first cell,
+then reverse direction at every knot. Folding the time coordinate
+in this way repeats the whole crossing without adding a dimension.
+To realize the fold by linear inequalities, set
+\[
+ H(x)=M\sum_{j=1}^{m-1}(x-j/m)_+,\qquad
+ A_i z\ge b_i+c_i u(x)+d_i H(x).
+\]
+Choose an integer $M>2m\max_i(|c_i|/d_i)$. At a knot the slope of
+$d_iH$ increases by $d_iM$, while that of $c_i u$ changes by at most
+$2m|c_i|$. The slopes of each right-hand side are therefore strictly
+increasing. Its value is the maximum of the affine extensions from the
+$m$ cells, so imposing all these extensions takes $mF$ rows.
+
+Fix a closed cell. On it the map $(x,z)\mapsto(u(x),z-H(x)\mathbf 1)$
+is affine. The slack of this cell's row for $i$ equals the original
+slack at the image, since $A_i\mathbf 1=d_i$. All other extensions
+have at least this slack. At an interior point only this cell's extension
+attains the minimum. At a shared knot the adjacent extension also attains
+it, with the same transverse normal $A_i$. Thus feasibility is preserved
+in both directions, as is the kernel of tight rows on every coordinate
+restriction. The requests are unchanged, so the same restrictions certify
+the folded point and its image.
+
+Impose $0\le x\le1$. As in Section~\ref{sec:induction}, taking every
+transverse coordinate equal to one sufficiently large constant makes all
+transverse inequalities strict throughout the slab. Choose an integer sum
+cap above that common point's coordinate sum. The individual floors give
+boundedness, and all inequalities are strict at time $1/2$, so the
+polytope has full dimension. Both end faces contain vertices. Its
+time range is $[0,1]$ and it has at most $mF+3$ facets. Dropping the cap
+from a segment in an $s$-face gives the allowance $J=s+1$ proved above.
+
+For endpoint times $a\le b$, the cell $[j/m,(j+1)/m]$ lies in
+$[a,b]$ exactly when $\lceil ma\rceil\le j<\lfloor mb\rfloor$.
+The number of whole cells is therefore
+\begin{equation}\label{eq:cells}
+              C_m(a,b)=\max\{0,\lfloor mb\rfloor-\lceil ma\rceil\}.
+\end{equation}
+Trim the path of a walk to a passage through each whole cell, using
+first and last visits as in Section~\ref{sec:induction}. The passages
+have disjoint parameter interiors even if the walk backtracks. On
+each passage the affine map above gives a qualifying crossing of
+$[0,1]$ with at most as many pieces, so each passage costs at least
+$D$ interior breaks. The walk therefore has at least $D C_m(a,b)$
+moves. Interchanging its endpoints gives the same bound.
+Figure~\ref{fig:fold} illustrates both the count and the convexity correction.
+
+% Adapted from the time fold and translated-row panels of sz:fig:fold
+% in polynomial-hirsch-paper/sections/appB-sizes.tex.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,x=1.11cm,y=.53cm]
+\begin{scope}
+  \fill[black!9] (1,0) rectangle (3,3.5);
+  \foreach \k in {1,2,3} {\draw[black!45,densely dotted] (\k,0)--(\k,3.45);}
+  \draw[->] (0,0)--(4.34,0) node[right] {$x$};
+  \draw[->] (0,0)--(0,3.55) node[above] {$u(x)$};
+  \draw[line width=1pt] (0,0)--(1,2.8)--(2,0)--(3,2.8)--(4,0);
+  \node[left] at (0,2.8) {$1$};
+  \node[below] at (0,0) {$0$}; \node[below] at (4,0) {$1$};
+  \draw (.46,.11)--(.46,-.11) node[below] {$a$};
+  \draw (3.54,.11)--(3.54,-.11) node[below] {$b$};
+\end{scope}
+\begin{scope}[xshift=6.65cm,y=.34cm]
+  \fill[black!9] (1,0) rectangle (3,5.58);
+  \foreach \k in {1,2,3} {\draw[black!45,densely dotted] (\k,0)--(\k,5.5);}
+  \draw[->] (0,0)--(4.34,0) node[right] {$x$};
+  \draw[->] (0,0)--(0,5.58) node[above] {row bound};
+  \draw[dashed] (0,.45)--(1,.63)--(2,.45)--(3,.63)--(4,.45);
+  \draw[line width=1pt] (0,.45)--(1,.63)--(2,1.20)--(3,2.88)--(4,4.95);
+  \node[below] at (0,0) {$0$}; \node[below] at (4,0) {$1$};
+  \node[above left,inner sep=2pt] at (3.6,4.10) {translated};
+  \node[above] at (3.8,.65) {folded};
+\end{scope}
+\end{tikzpicture}
+\caption{The time coordinate makes four traversals of the initial slab.
+Two whole cells lie between $a$ and $b$ (shaded). At right, adding $d_iH$
+to one folded affine bound makes its successive slopes increase.}
+\label{fig:fold}
+\end{figure}
+
+\subsection*{Preserving the cells under perturbation}
+For ordinary edge diameter, Klee showed that passing to a simple
+polytope of the same dimension and facet count can preserve a diameter
+lower bound~\cite[\S2.5]{Klee}. Here we also need to preserve the cost
+of crossing each whole cell by moves in faces of dimension at most $s$.
+
+Write the capped, folded polytope as $P=\{z:Mz\ge b\}$ in its $d_0$
+coordinates, including time. We first obtain simplicity and then make
+the coefficients rational. In both perturbations we keep the two time
+bounds fixed. Relax all other right-hand sides
+by small, independently chosen generic rational amounts, obtaining
+$P'=\{z:Mz\ge b'\}$. The new polyhedron contains the old one and has the same
+recession directions, since its normals have stayed fixed. It is a
+bounded full-dimensional polytope and it still meets both end times.
+
+We verify simplicity. Suppose $\sum_i\lambda_iM_i=0$ is a relation
+among the tight row normals at a new vertex. For any one tight relaxed
+row $j$, give its right-hand side velocity one and give every other
+right-hand side velocity zero. Lemma~\ref{lem:basis} supplies a vector
+$\dot z$ realizing those velocities on all tight rows. Applying the
+relation to $\dot z$ gives $\lambda_j=0$. Thus only the fixed time
+bounds could occur in the relation. At most one is tight, and its normal
+is nonzero. It follows that exactly $d_0$ independent rows are tight at
+the vertex. Locally they cut out an affine copy of an orthant, so these
+rows define its $d_0$ distinct incident facets.
+
+To transfer a walk back to the old polytope, let $S$ be the tight basis
+at a new vertex $p$ and set $\phi(p)=M_S^{-1}b_S$. By
+Lemma~\ref{lem:basis} this is an old vertex, and every row tight at $p$
+is tight at $\phi(p)$ at its old bound. Let $T$ be the rows tight
+throughout a new face $F$ of dimension $e$. There is a point of $F$
+where no additional row is tight. To see this, average a vertex of
+$F$ and one point of $F$ witnessing strict slack for each row outside
+$T$. At the average, a sufficiently short step in either direction
+of the common kernel of $T$ stays feasible. Both endpoints lie in $F$,
+by the defining property of a face. Conversely the difference of any
+two points of $F$ belongs to that kernel. Its dimension is therefore
+$e$. The vertex images lie on the old face cut out by $T$, whose
+directions lie in the same kernel. Thus $\phi$ takes an $s$-move to an
+$s$-move or a repeated vertex. A walk of length $l$ gives a path in the
+old system with at most $l$ affine pieces, by joining successive images
+within their common faces.
+
+The lower bound still has to count cells between the
+\emph{new} endpoint times. Include both end times among the knots.
+For a fixed basis $S$, the new point $p=M_S^{-1}b'_S$ tends to
+$\phi(p)=M_S^{-1}b_S$ as $b'\to b$. If the old time lies strictly
+on one side of a knot $c$, the new time stays on that side for all
+sufficiently small perturbations. There are only finitely many
+bases and knots, so one choice works for all of them. Thus
+$x(p)\le c$ implies $x(\phi(p))\le c$, and $x(p)\ge c$ implies
+$x(\phi(p))\ge c$. Both implications hold when $x(\phi(p))=c$.
+Apply the first implication to the lower
+endpoint of the walk at the left knot of a whole cell and the second
+to the upper endpoint at its right knot. The old images enclose the
+same cell, even if an image lies at a knot (Figure~\ref{fig:knot-vertex}).
+The bound $D C_m(a,b)$ carries over to the new endpoint times.
+
+It remains to replace the real coefficients of $P'$ by rational ones.
+We give the argument since moving a normal can change which rows form
+a basis. Consider all sufficiently small perturbations of the non-time
+rows, allowing both their normals and their bounds to vary. Fix a
+strictly feasible point $z_*$ of $P'$ and a closed ball centered at
+$z_*$ with $P'$ in its interior. For all sufficiently small changes,
+each feasible point $z$ in the ball has a point $y\in P'$ with the
+following properties. Every row tight at $z$ is tight at $y$, and both
+weak comparisons of its time with each knot transfer from $z$ to $y$.
+Indeed, at each point $y$ outside $P'$ some inequality is violated.
+At a point $y$ in $P'$, each inequality strict at $y$ and each strict
+comparison with a knot persist near $y$. In both cases the strict
+inequalities persist for all sufficiently small coefficient changes
+by continuity. A finite cover of the ball gives a single permitted
+size of change. Applying the same argument to its boundary, which misses $P'$,
+excludes feasible boundary points. The center stays feasible, so
+convexity keeps the whole perturbed polytope inside the ball.
+
+At a vertex $z$ of the perturbed polytope choose $d_0$ independent tight
+rows. Their labels are tight at the corresponding $y$. In $P'$ every
+feasible point's tight rows are contained in those of some vertex.
+Indeed, intersect their hyperplanes with $P'$ and take a vertex of that face.
+At such a vertex of $P'$ the tight rows form a basis by the first
+perturbation. The $d_0$ chosen labels exhaust this basis. Hence $y$ is
+an old vertex, and those labels also exhaust the rows tight at $z$.
+This proves simplicity and defines a vertex map to $P'$.
+
+Now let $T$ be the set of rows tight throughout a new face of dimension
+$e$. The same averaging argument gives its space of directions as the
+common kernel of its new normals. In particular $d_0-|T|\le e$.
+If the face contains a vertex, the corresponding rows in $P'$ belong
+to a tight basis there. Their old normals are independent, so the old
+face they cut out has dimension at most $d_0-|T|$. It contains the
+images of all vertices of the new face. Thus this second map also
+preserves the allowable dimension of a move, and its knot comparisons
+preserve every whole cell counted between two endpoints.
+
+Choose rational coefficients within the resulting neighborhood. The
+two end witnesses of the folded system still satisfy every non-time
+row strictly after the first relaxation, and so remain feasible under
+this choice. The time interval is therefore still $[0,1]$. Solving a
+tight basis over the rationals gives rational coordinates for every
+vertex. We have obtained a simple rational polytope in the same
+dimension, using the same number of rows and satisfying the same
+whole-cell bound.
+
+% Adapted from sz:fig:relax in the earlier illustrated edition.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.33cm,y=.76cm,font=\footnotesize,>=Stealth]
+ \draw[densely dotted,black!65] (2,-.10)--(2,3.19);
+ \node[below] at (2,-.10) {grid time $j/m$};
+ \draw[densely dashed,black!70] (.03,3.03)--(2,1.06)--(3.97,3.03);
+ \draw[densely dashed,black!70] (.80,1.06)--(3.20,1.06);
+ \draw[line width=.9pt] (.03,1.92)--(1.42,.53)--(2.58,.53)--(3.97,1.92);
+ \filldraw[fill=white] (2,1.06) circle (2.2pt);
+ \node[above] at (2,1.16) {$q$};
+ \foreach \xx/\name in {1.42/p_1,2.58/p_2}{
+    \fill (\xx,.53) circle (1.7pt);
+    \node[below] at (\xx,.49) {$\name$};
+    \draw[->,shorten >=2.5pt,shorten <=2pt] (\xx,.53)--(2,1.06);}
+ \draw[densely dashed,black!70] (4.28,1.88)--(4.85,1.88);
+ \node[anchor=west] at (4.94,1.88) {old bounds};
+ \draw[line width=.9pt] (4.28,1.17)--(4.85,1.17);
+ \node[anchor=west] at (4.94,1.17) {relaxed boundary};
+\end{tikzpicture}
+\caption{Three old lower bounds meet at $q$. A small relaxation separates
+two vertices $p_1,p_2$, whose defining pairs of rows meet at $q$ at the
+old bounds. Their edge collapses under $\phi$. The two new vertices lie
+on opposite sides of the knot, and their common image lies on the knot
+itself. This explains the weak inequalities in the cell argument.}
+\label{fig:knot-vertex}
+\end{figure}
+
+\subsection*{Choosing the dimension and the facet excess}
+For Theorem~\ref{thm:sizes} fix an integer $k>4t+2$ and take the largest
+allowed $N\le v^{1/4}$, with $\xi=\eta=1$ above. Since consecutive
+allowed values have ratio $L^R$, we have
+$L^{-R}v^{1/4}<N\le v^{1/4}$. Taking $\delta=\rho/8$ ensures that
+$s=\lfloor v^\delta\rfloor$ satisfies $s+1\le N^\rho$ for large $v$.
+The initial dimension is at most $N$, the number of inequalities at most
+$N^2$, and the full crossing costs $D=N^{k+1}$. We can afford to use about $E/(2N^2)$ copies of these rows
+and still have excess left over. Accordingly fold across
+$m=\lfloor E/(2N^2)\rfloor$ cells, cap, and perturb. The result has
+dimension $d_0\le N$ and excess $E_0\le mN^2+3\le E/2+3$.
+
+We use the product construction of~\cite[\S2.2]{OAI}. Put $q=E-E_0$
+and $p=d-d_0-2$. For large $v$ we have $q\ge2$ and $p\ge1$.
+Take the polygon with vertices $(j,j^2)$ for $0\le j\le q$.
+The line joining consecutive vertices $i,i+1$ has height
+$(2i+1)x-i(i+1)$. At vertex $j$ the vertical gap above it is
+$(j-i)(j-i-1)$, positive except at those two vertices. The upper
+chord $y=qx$ has gap $j(q-j)$, positive except at the two ends.
+These $q+1$ edges form the polygon boundary, with two incident to
+each vertex. For the other factor take the $p$-simplex formed by the
+origin and the $p$ unit vectors. Its coordinate inequalities and its
+sum bound give $p+1$ facets, with each vertex on all but its opposite
+facet. Both factors have rational vertices.
+
+For two factors, any nonempty face of their product is the product of
+its projections. Indeed, if the face contains $(a,b)$ and $(a',b')$,
+it contains their midpoint. This is also the midpoint of $(a,b')$ and
+$(a',b)$, so the face contains both other corners. Each projection is
+itself a face, as one sees by lifting a segment in one factor with
+the other coordinate fixed. Conversely, a product of faces is a face,
+as we see by projecting a segment to both factors. Face dimensions add,
+so a product vertex is a pair of vertices. Each product facet is cut out
+by a defining row. That row acts on just one factor, cutting out a facet
+there and leaving the other factor whole. Conversely each such product
+of a facet and a whole factor has codimension one. Applying this twice shows that the
+product is simple and rational. The two new factors contribute $q-1$
+and $1$ to the facet excess, giving dimension $d$ and exactly $d+E$
+facets. Extend the time functional by projection onto the original
+factor. Its range remains $[0,1]$. Every projected $s$-move has its
+endpoints on a face of dimension at most $s$. Deleting consecutive
+repetitions produces a walk of no greater length with the same time gap.
+
+For $\Delta=b-a$ and $m\Delta\ge2$, at least one whole cell lies in
+$[a,b]$. The two partial end cells together have length at most $2/m$,
+so $m\Delta\le C_m(a,b)+2\le3C_m(a,b)$.
+Since $m\ge E/(4N^2)$ for large $v$ and $N^2\le\sqrt v$, a gap
+$\Delta\ge8\sqrt v/E$ meets this condition. The number of moves is at least
+\[
+                   \frac{E N^{k-1}}{12}\Delta\ \ge\ Ev^t\Delta,
+\]
+where the last inequality follows from $N>L^{-R}v^{1/4}$ and
+$(k-1)/4>t$. This proves Theorem~\ref{thm:sizes}. A linear functional
+on a polytope attains its minimum and maximum at vertices. Their gap is
+one and meets the cutoff for large $v$, since $8\sqrt v/E\le8/\sqrt v$.
+Thus opposite ends cost $Ev^t$ moves. Taking $t\ge\max(\alpha,\beta)$ gives the bound
+$E\min(E^{\alpha},d^{\beta})$ for any prescribed $\alpha,\beta>0$.
+
+We finish by passing from an arbitrary fixed exponent to one family
+with superpolynomial distance. This gives OpenAI's prescribed-facet
+and objective-gap conclusion~\cite[Theorem~1.1]{OAI}.
+For a positive sequence $u(n)$ we write
+$u(n)=n^{o(1)}$ when $\log u(n)/\log n\to0$, and $u(n)=n^{\omega(1)}$
+when that ratio tends to infinity.
+
+\begin{corollary}\label{cor:all-facets}
+Let $s(n)=n^{o(1)}$ be a prescribed positive integer-valued function.
+There is a family of simple rational polytopes $P_n$, defined for all
+sufficiently large $n$, with exactly $n$ facets and dimension $n^{o(1)}$,
+and linear functionals $x_n$ with $x_n(P_n)=[0,1]$. For every fixed
+$0<\alpha<1$ and every fixed $c>0$, once $n$ is sufficiently large
+any two vertices of $P_n$ whose objective values differ by at least
+$n^{-\alpha}$ require at least $n^c$ moves within faces of dimension
+at most $s(n)$.
+\end{corollary}
+
+\begin{proof}
+First fix an integer $b\ge2$. Take $d=\lfloor n^{1/b}\rfloor$,
+$E=n-d$ and $t=2b^2$ in Theorem~\ref{thm:sizes}. For large $n$ we have
+$n^{1/(2b)}\le d\le n^{1/b}$ and $d\le n/2$, so $v=d$ and $E\ge n/2$.
+Since $\delta>0$ is fixed, eventually
+$s(n)\le n^{\delta/(2b)}\le d^\delta$. Set $\Delta_b=n^{-1+1/b}$.
+Then $E\Delta_b\ge n^{1/b}/2$. This is at least $8\sqrt d$ once
+$n^{1/(2b)}\ge16$, and in particular it is at least one.
+Thus every gap at least $\Delta_b$ meets the cutoff in
+Theorem~\ref{thm:sizes}. Such a walk has at least $d^{2b^2}$ moves,
+which is at least $n^b$ by the lower bound on $d$.
+
+For each $b$ choose a threshold $n_b$ beyond which all these bounds
+hold for the prescribed function $s(n)$. At facet count $n$, use the
+largest $b$ among $2,3,\ldots,n+2$ for which $n_b\le n$. This rule applies
+as soon as $b=2$ is available. It chooses one polytope before choosing
+$\alpha$. Every fixed $b$ is available for $n\ge\max\{b,n_b\}$, so the
+selected index $b(n)$ tends to infinity. The polytope's dimension
+is at most $n^{1/b(n)}$, and for each fixed $\alpha<1$ eventually
+$1-1/b(n)\ge\alpha$. Thus a gap of $n^{-\alpha}$ costs at least
+$n^{b(n)}$ moves. Vertices at opposite ends always realize a gap of
+one. Taking $s(n)=1$ proves the assertion for ordinary edge diameter.
+\end{proof}
+
+
+\begin{thebibliography}{10}
+\bibitem{Alon} N. Alon, H. Attiya, S. Dolev, S. Dubois,
+M. Potop-Butucaru, and S. Tixeuil,
+\emph{Pragmatic self-stabilization of atomic memory in message-passing systems},
+in \emph{Stabilization, Safety, and Security of Distributed Systems},
+Lecture Notes in Comput. Sci. \textbf{6976}, Springer, 2011, 19--31.
+\href{https://doi.org/10.1007/978-3-642-24550-3_4}{DOI 10.1007/978-3-642-24550-3\_4}.
+\bibitem{Dantzig} G. B. Dantzig, \emph{Linear programming and extensions},
+Princeton University Press, Princeton, NJ, 1963.
+\bibitem{Erdos} P. Erd\H{o}s, \emph{On a problem in graph theory},
+Math. Gaz. \textbf{47} (1963), 220--223.
+\href{https://doi.org/10.2307/3613396}{DOI 10.2307/3613396}.
+\bibitem{GS} R. L. Graham and J. H. Spencer,
+\emph{A constructive solution to a tournament problem},
+Canad. Math. Bull. \textbf{14} (1971), 45--48.
+\href{https://doi.org/10.4153/CMB-1971-007-1}{DOI 10.4153/CMB-1971-007-1}.
+\bibitem{KK} G. Kalai and D. J. Kleitman,
+\emph{A quasi-polynomial bound for the diameter of graphs of polyhedra},
+Bull. Amer. Math. Soc. (N.S.) \textbf{26} (1992), 315--316.
+\href{https://doi.org/10.1090/S0273-0979-1992-00285-9}{DOI 10.1090/S0273-0979-1992-00285-9}.
+\bibitem{Klee} V. Klee, \emph{Diameters of polyhedral graphs},
+Canad. J. Math. \textbf{16} (1964), 602--614.
+\href{https://doi.org/10.4153/CJM-1964-061-2}{DOI 10.4153/CJM-1964-061-2}.
+\bibitem{OD} R. O'Donnell, \emph{Analysis of Boolean functions},
+Cambridge University Press, Cambridge, 2014.
+\href{https://doi.org/10.1017/CBO9781139814782}{DOI 10.1017/CBO9781139814782}.
+\bibitem{OAI} OpenAI, \emph{Superpolynomial graph diameter of simple
+polytopes}, preprint, November 24, 2026.
+\href{https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf}{Archived manuscript, revision 3344da5}.
+\bibitem{RS} I. S. Reed and G. Solomon,
+\emph{Polynomial codes over certain finite fields},
+J. Soc. Indust. Appl. Math. \textbf{8} (1960), 300--304.
+\href{https://doi.org/10.1137/0108018}{DOI 10.1137/0108018}.
+\bibitem{Santos} F. Santos, \emph{A counterexample to the Hirsch conjecture},
+Ann. of Math. (2) \textbf{176} (2012), 383--412.
+\href{https://doi.org/10.4007/annals.2012.176.1.7}{DOI 10.4007/annals.2012.176.1.7}.
+\end{thebibliography}
+\end{document}

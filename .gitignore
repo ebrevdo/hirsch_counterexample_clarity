@@ -1,0 +1,17 @@
+# LaTeX build files
+/tex/.build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex*
+*.toc
+
+# Lean build files and local dependencies
+/lean/.lake/
+*.olean
+*.olean.*
+*.ilean
